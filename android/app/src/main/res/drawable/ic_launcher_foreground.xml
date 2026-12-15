@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GlowUp mark: four section arcs around a marigold glow (same as the web logo) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="24" android:translateY="24" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:pathData="M20,3 A17,17 0 0,1 35.69,13.47" android:strokeColor="#22A06B" android:strokeWidth="3.4" android:strokeLineCap="round" android:fillColor="#00000000"/>
+        <path android:pathData="M37,20 A17,17 0 0,1 26.53,35.69" android:strokeColor="#D0608C" android:strokeWidth="3.4" android:strokeLineCap="round" android:fillColor="#00000000"/>
+        <path android:pathData="M20,37 A17,17 0 0,1 4.31,26.53" android:strokeColor="#0F8F8A" android:strokeWidth="3.4" android:strokeLineCap="round" android:fillColor="#00000000"/>
+        <path android:pathData="M3,20 A17,17 0 0,1 13.47,4.31" android:strokeColor="#6C5CE7" android:strokeWidth="3.4" android:strokeLineCap="round" android:fillColor="#00000000"/>
+        <path android:pathData="M20,8.5 A11.5,11.5 0 1,1 19.99,8.5 Z" android:fillColor="#2EFF9F43"/>
+        <path android:pathData="M20,12.5 A7.5,7.5 0 1,1 19.99,12.5 Z" android:fillColor="#FF9F43"/>
+    </group>
+</vector>

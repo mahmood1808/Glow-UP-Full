@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">GlowUp</string>
+    <string name="loading">بنجهز GlowUp…</string>
+    <string name="loading_first">أول مرة بتاخد ثواني زيادة عشان نجهز البيانات</string>
+    <string name="error_title">مقدرناش نفتح GlowUp</string>
+    <string name="retry">جرّب تاني</string>
+    <string name="steps_channel">عداد الخطوات</string>
+    <string name="saved_download">اتحفظ في التنزيلات: %1$s</string>
+    <string name="save_failed">مقدرناش نحفظ الملف</string>
+    <string name="press_back_again">دوس رجوع تاني عشان تخرج</string>
+</resources>

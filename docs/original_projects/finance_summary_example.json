@@ -1,0 +1,62 @@
+{
+  "transactions": {
+    "total_transactions": 6170,
+    "total_income": 3575666.61,
+    "total_expense": 2234723.42,
+    "category_distribution": [
+      {
+        "category": "debt",
+        "sum": 225231.59,
+        "count": 595
+      },
+      {
+        "category": "education",
+        "sum": 112774.81,
+        "count": 604
+      },
+      {
+        "category": "entertainment",
+        "sum": 111809.37,
+        "count": 595
+      },
+      {
+        "category": "food",
+        "sum": 455919.4,
+        "count": 601
+      },
+      {
+        "category": "health",
+        "sum": 118105.62,
+        "count": 592
+      },
+      {
+        "category": "housing",
+        "sum": 576169.5,
+        "count": 573
+      },
+      {
+        "category": "other",
+        "sum": 77140.51,
+        "count": 537
+      },
+      {
+        "category": "savings",
+        "sum": 100969.53,
+        "count": 611
+      },
+      {
+        "category": "shopping",
+        "sum": 230791.37,
+        "count": 596
+      },
+      {
+        "category": "transport",
+        "sum": 225811.72,
+        "count": 626
+      }
+    ]
+  },
+  "users": {
+    "num_users": 10
+  }
+}
