@@ -1,0 +1,8 @@
+# GlowUp libraries. run.bat installs only what is missing or has the wrong version.
+flask>=3.0,<4
+werkzeug>=3.0,<4
+numpy>=1.26,<3
+pandas>=2.0,<4
+scikit-learn>=1.4,<2
+joblib>=1.3
+xgboost>=2.0,<4
