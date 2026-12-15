@@ -1,0 +1,60 @@
+{% from "partials/ui.html" import icon, flashes %}{% from "partials/logo.html" import brand, mark %}<!doctype html>
+<html lang="ar" dir="rtl" data-theme="{{ theme or 'auto' }}"{% if app_mode %} class="app" data-phone-steps="{{ 'on' if phone_steps else 'off' }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<meta name="theme-color" content="#eaf1fb">
+<title>{% block title %}GlowUp{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+{% if not app_mode %}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">{% endif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/glowup.css', v=app_version) }}">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{{ ('t-' ~ current_section.tint) if current_section else '' }}{% endblock %}">
+{% include "partials/icons.html" %}
+{% block body %}
+<div class="shell">
+  <aside class="rail" aria-label="القائمة الرئيسية">
+    <a href="{{ url_for('dashboard.home') }}" class="brand">{{ mark(36) }}<span>GlowUp</span></a>
+    <nav>
+      <a class="nav" href="{{ url_for('dashboard.home') }}" {% if request.endpoint == 'dashboard.home' %}aria-current="page"{% endif %}>{{ icon('home') }}<span>الرئيسية</span></a>
+      <span class="group">الأقسام</span>
+      {% for m in enabled_sections %}
+      <a class="nav t-{{ m.tint }}" href="{{ url_for(m.home_endpoint) }}" {% if current_section and current_section.key == m.key %}aria-current="page"{% endif %}>{{ icon(m.icon) }}<span>{{ m.title }}</span></a>
+      {% endfor %}
+      {% if enabled_sections|length < registry.sections|length %}<a class="nav" href="{{ url_for('account.settings') }}#sections">{{ icon('plus') }}<span>ضيف قسم</span></a>{% endif %}
+    </nav>
+    <div class="bottom">
+      <a class="nav" href="{{ url_for('account.profile') }}" {% if request.endpoint == 'account.profile' %}aria-current="page"{% endif %}>{{ icon('user') }}<span>ملفي</span></a>
+      <a class="nav" href="{{ url_for('account.settings') }}" {% if request.endpoint == 'account.settings' %}aria-current="page"{% endif %}>{{ icon('gear') }}<span>الإعدادات</span></a>
+      <button type="button" class="nav" data-theme-toggle>{{ icon('theme') }}<span>المظهر</span></button>
+      <form method="post" action="{{ url_for('auth.logout') }}" data-confirm="عايز تخرج من حسابك؟"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="nav">{{ icon('logout') }}<span>خروج</span></button></form>
+
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <a href="{{ url_for('dashboard.home') }}" class="brand">{{ mark(28) }}<span>GlowUp</span></a>
+      {% if app_mode %}<a class="ghost icon-btn" href="{{ url_for('account.phone') }}" aria-label="الإشعارات والخطوات">{{ icon('bell') }}</a>{% else %}<button type="button" class="ghost" data-theme-toggle aria-label="تغيير المظهر">{{ icon('theme') }}</button>{% endif %}
+      <a class="avatar" href="{{ url_for('account.settings') }}" aria-label="حسابي والإعدادات">{{ g.user.display_name[:1] }}</a>
+    </header>
+    <main class="page {% block page_class %}{% endblock %}" id="main">
+      <div class="flashes">{{ flashes() }}</div>
+      {% block content %}{% endblock %}
+      <p class="foot">GlowUp {{ app_version }} · بياناتك محفوظة على {{ "موبايلك" if app_mode else "جهازك" }}</p>
+    </main>
+  </div>
+  <nav class="tabbar" style="--n:{{ [enabled_sections|length + 1, 6]|min }}" aria-label="التنقل">
+    <a class="t-home" href="{{ url_for('dashboard.home') }}" {% if request.endpoint == 'dashboard.home' %}aria-current="page"{% endif %}>{{ icon('home') }}<span>الرئيسية</span></a>
+    {% for m in enabled_sections[:5] %}<a class="t-{{ m.tint }}" href="{{ url_for(m.home_endpoint) }}" {% if current_section and current_section.key == m.key %}aria-current="page"{% endif %}>{{ icon(m.icon) }}<span>{{ m.short }}</span></a>{% endfor %}
+  </nav>
+</div>
+{% endblock %}
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="confirm-dialog"><div class="dialog"><h2 id="confirm-title">متأكد؟</h2><p id="confirm-text"></p><div class="actions"><button type="button" class="danger" id="confirm-ok">أيوه، كمّل</button><button type="button" class="soft" id="confirm-cancel">إلغاء</button></div></div></dialog>
+<script src="{{ url_for('static', filename='js/glowup.js', v=app_version) }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

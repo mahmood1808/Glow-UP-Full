@@ -1,0 +1,14 @@
+{% extends "auth/_solo.html" %}
+{% block title %}تسجيل الدخول · GlowUp{% endblock %}
+{% block solo %}
+<h1>أهلًا بيك تاني</h1>
+<p class="lead">سجل دخولك وكمّل من مكان ما وقفت.</p>
+<form method="post" class="stack" novalidate>
+  {{ csrf() }}
+  <label>اسم المستخدم<input name="username" autocomplete="username" required autofocus value="{{ request.form.username }}"></label>
+  <label>كلمة السر<input type="password" name="password" autocomplete="current-password" required></label>
+  <label class="check"><input type="checkbox" name="remember" value="1" checked>افتكرني على الجهاز ده</label>
+  <button class="block">دخول</button>
+</form>
+<p class="switch-link">أول مرة؟ <a href="{{ url_for('auth.register') }}">اعمل حساب جديد</a></p>
+{% endblock %}

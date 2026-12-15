@@ -1,0 +1,16 @@
+{% extends "modules/skincare/_layout.html" %}{% from "modules/skincare/_ui.html" import stepper %}{% from "partials/ui.html" import icon, csrf %}{% block sk %}
+<h1>منتجاتك مناسبة ولا لأ؟</h1><p class="sub">نتيجة فحص المنتجات اللي اخترتيها على بيانات بشرتك.</p>
+{{ stepper(2) }}
+<div class="card"><div class="steps">
+{% for c in checks %}<div class="step"><div class="info"><div class="lbl">{{ c.label }}</div>
+<div class="pname"><bdi>{{ c.name }}</bdi></div>{% if c.brand %}<div class="brand"><bdi>{{ c.brand }}</bdi></div>{% endif %}
+<div class="tags">{% if c.status=='suitable' %}<span class="badge ok">{{ icon('tick') }}مناسب لبشرتك</span>
+{% elif c.status=='unsuitable' %}<span class="badge bad">مش مناسب</span>
+{% elif c.status=='othercat' %}<span class="badge neu">من فئة تانية</span>
+{% elif c.status=='unverified' %}<span class="badge neu">مش متأكدين</span>
+{% else %}<span class="badge neu">مش موجود في الداتا</span>{% endif %}</div>
+{% if c.note %}<p class="hint" style="margin:8px 0 0">{{ icon('info') }} {{ c.note }}</p>{% endif %}
+{% if c.reasons %}<ul class="reasons">{% for r in c.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}</div></div>{% endfor %}</div></div>
+<p class="hint">اللي مناسب هيفضل في روتينك، واللي مش مناسب هنرشّحلك بديله. لو مش متأكدين أو مش موجود في الداتا هنسيبه زي ما هو.</p>
+<form method="post" action="{{ url_for('skincare.build') }}" class="actions">{{ csrf() }}<button>كمّلي للروتين ←</button><a class="btn ghost" href="{{ url_for('skincare.products') }}">تعديل المنتجات</a></form>
+{% endblock %}

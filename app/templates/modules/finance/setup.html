@@ -1,0 +1,37 @@
+{% extends "setup_frame.html" %}
+{% from "partials/ui.html" import icon, csrf %}
+{% block setup %}
+<div class="mod t-finance">
+<h1 class="mb0">فلوسك في نظرة</h1>
+<p class="muted mb">أرقام تقريبية تكفي. بنستخدمها في حساب الميزانية والتوقعات، وتقدر تغيرها في أي وقت.</p>
+{% if error %}<p class="note error">{{ icon('alert') }}<span>{{ error }}</span></p>{% endif %}
+<form method="post" class="stack" data-validate>
+  {{ csrf() }}
+  <section class="panel stack">
+    <h2>وضعك</h2>
+    <div class="options">
+      {% for k, label in types.items() %}<label class="option t-finance"><input type="radio" name="user_type" value="{{ k }}" {{ 'checked' if (form.user_type or s.user_type) == k }}><span><b>{{ label }}</b></span><i class="tick">{{ icon('tick') }}</i></label>{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <h2>الدخل والميزانية</h2>
+    <div class="grid mt0">
+      <label>الدخل الشهري المتوقع (ج.م)<input type="number" name="monthly_income" min="0" step="any" inputmode="decimal" value="{{ form.monthly_income or (s.monthly_income|int if s.monthly_income else '') }}"><small>المرتب أو متوسط دخلك</small></label>
+      <label>الميزانية الشهرية (ج.م)<input type="number" name="monthly_budget" min="0" step="any" inputmode="decimal" value="{{ form.monthly_budget or (s.monthly_budget|int if s.monthly_budget else '') }}"><small>أقصى مصروف عايز تلتزم بيه</small></label>
+      <label>عايز تدخر كام في الشهر؟ (ج.م)<input type="number" name="saving_goal" min="0" step="any" inputmode="decimal" value="{{ form.saving_goal or (s.saving_goal|int if s.saving_goal else '') }}"></label>
+    </div>
+    {% if not s %}<label class="check mt"><input type="checkbox" name="log_income" value="1">سجل الدخل ده كدخل الشهر الحالي</label>{% endif %}
+  </section>
+  {% if not s %}
+  <section class="panel">
+    <h2>أول هدف ادخار <small class="muted">(اختياري)</small></h2>
+    <div class="grid mt0">
+      <label>اسم الهدف<input name="goal_name" maxlength="80" placeholder="مثال: لابتوب جديد" value="{{ form.goal_name }}"></label>
+      <label>المبلغ المستهدف (ج.م)<input type="number" name="goal_target" min="1" step="any" inputmode="decimal" value="{{ form.goal_target }}"></label>
+    </div>
+  </section>
+  {% endif %}
+  <div class="actions"><button class="tint">{{ 'احفظ وكمّل' if session.get('onboarding') else 'احفظ' }}</button>{% if s %}<a class="btn soft" href="{{ url_for('finance.home') }}">رجوع</a>{% endif %}</div>
+</form>
+</div>
+{% endblock %}

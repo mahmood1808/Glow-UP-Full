@@ -1,0 +1,102 @@
+{% extends "modules/nutrition/_layout.html" %}
+{% from "modules/nutrition/macros.html" import icon %}
+{% from "modules/nutrition/ui.html" import hidden, remove with context %}
+{% block nf %}
+
+{% set eaten = totals.kcal|round|int %}
+{% set steps = day.steps if day and day.steps is not none else 0 %}
+{% set done = day and day.food_done %}
+<div class="pagehead">
+  <div><h1>{{ "يومك النهارده" if is_today else "سجل يوم سابق" }}</h1>
+    <p class="datebar"><a href="?date={{ prev }}">اليوم السابق</a><bdi>{{ d }}</bdi>{% if not is_today %}<a href="?date={{ next }}">اليوم التالي</a>{% endif %}</p></div>
+  {% if score %}<p class="streak">{{ icon("flame") }}<b>{{ score.streak }}</b><span>يوم ورا بعض</span></p>{% endif %}
+</div>
+
+{% if new_day_ready and is_today %}
+<form method="post" action="{{ url_for('nutrition.new_day') }}" class="note remind">{{ hidden() }}{{ icon("calendar") }}<span>لسه على يوم {{ d }}. خلصت ولا لسه؟</span><button class="soft">ابدأ يوم جديد</button></form>
+{% endif %}
+{% if is_today and not done %}
+<div class="note remind">{{ icon("bell") }}<span>{% if not food %}أكلت إيه النهارده؟ سجله عشان نعرف أخدت كام سعر.{% else %}لما تخلص أكل النهارده علّم على "سجلت كل أكلي".{% endif %}</span><button type="button" id="notify" class="link">فعّل التذكير</button></div>
+{% endif %}
+
+{% set scale = [target * 1.5, eaten * 1.05]|max %}
+<section class="panel budget {{ 'open' if eaten < kcal_low and not done else status }}">
+  <div class="budget-head">
+    <p><b>{{ eaten }}</b><span>سعر أكلته</span></p>
+    <p class="verdict">{% if eaten < kcal_low %}{% if done %}{{ "قريب من النطاق" if status == "near" else "أقل من النطاق، ما تقللش عن احتياجك" }}{% else %}فاضل {{ kcal_low - eaten }} سعر وتدخل النطاق{% endif %}{% elif eaten <= kcal_high %}داخل النطاق، يومك مظبوط{% elif status == "near" %}زيادة بسيطة، محسوب نص يوم{% else %}أعلى من النطاق، بكرة يوم جديد{% endif %}</p>
+  </div>
+  <div class="gauge" role="img" aria-label="أكلت {{ eaten }} سعر، والنطاق من {{ kcal_low }} إلى {{ kcal_high }}">
+    <i class="zone" style="inset-inline-start:{{ 100 * kcal_low / scale }}%;width:{{ 100 * (kcal_high - kcal_low) / scale }}%"></i>
+    <i class="fill" style="width:{{ 100 * eaten / scale }}%"></i>
+  </div>
+  <p class="range">النطاق المناسب من <b>{{ kcal_low }}</b> إلى <b>{{ kcal_high }}</b> سعر، وهدفك {{ target }}{% if work.train %} (الأساسي {{ base_target }} + {{ work.train.kcal }} للتمرين){% endif %}</p>
+  <ul class="slotsum">{% for s in slots %}<li>{{ icon(s.icon) }}<span>{{ s.name }}</span><b>{{ s.kcal }}</b></li>{% endfor %}</ul>
+  {% if other %}<p class="muted">ومعاهم {{ other|sum(attribute="kcal")|round|int }} سعر متسجلين قبل تقسيم الوجبات.</p>{% endif %}
+  {% if nutri.verdict %}<div class="dayrate {{ nutri.verdict.level }}" role="status"><b>{{ nutri.levels[nutri.verdict.level] }}</b><p>{{ nutri.verdict.reason }}</p></div>{% endif %}
+  <div class="actions">
+    <a class="btn" href="{{ url_for('nutrition.food_page', date=d.isoformat()) }}">{{ icon("plus") }}{{ "افتح أكل اليوم" if food else "سجل أكلك" }}</a>
+    <form method="post" action="{{ url_for('nutrition.save_done') }}">{{ hidden() }}<input type="hidden" name="done" value="{{ 0 if done else 1 }}"><button class="soft">{{ icon("check") }}{{ "افتح التسجيل تاني" if done else "سجلت كل أكلي" }}</button></form>
+  </div>
+  {% if burn %}<p class="burn">الحرق التقديري لليوم {{ burn|round|int }} سعر</p>{% endif %}
+</section>
+
+<div class="today-grid">
+<section class="panel metric">
+  <header><span class="mi">{{ icon("steps") }}</span><h2>الخطوات</h2></header>
+  {% set auto = day and day.steps_auto and day.steps is not none %}
+  {% set sp = (100 * steps / g.nfu.steps_target)|round|int if g.nfu.steps_target else 0 %}
+  <p class="big">{{ steps }}<small> من {{ g.nfu.steps_target }}{{ " (من الموبايل)" if auto }}</small></p>
+  <div class="mbar"><i style="width:{{ [sp, 100]|min }}%"></i></div>
+  <p class="mnote">{% if sp >= 100 %}وصلت هدفك النهارده{% else %}فاضل {{ g.nfu.steps_target - steps }} خطوة{% endif %}</p>
+  <form method="post" action="{{ url_for('nutrition.save_steps') }}" class="row">{{ hidden() }}
+    <input type="number" name="steps" min="0" value="{{ day.steps if day and day.steps is not none and not auto else '' }}" placeholder="{{ 'من الموبايل: ' ~ day.steps if auto else 'اكتب الخطوات' }}" aria-label="الخطوات"><button>احفظ</button>
+  </form>
+  {% if auto %}<small class="muted">سيبها فاضية عشان تفضل من الموبايل. خطوات المشي والجري والكورة اللي سجلتها كتمرين بنخصم تقديرها من الحرق.</small>
+  {% elif g.nfu.phone_steps_since %}<small class="muted">سيبها فاضية وهتتعد من الموبايل</small>
+  {% else %}<small class="muted">من غير خطوات المشي أو الجري اللي سجلته كتمرين</small>{% endif %}
+</section>
+
+<section class="panel metric water">
+  <header><span class="mi">{{ icon("drop") }}</span><h2>المية</h2></header>
+  {% set wp = (100 * water_total / g.nfu.water_target)|round|int if g.nfu.water_target else 0 %}
+  <p class="big">{{ water_total }}<small> من {{ g.nfu.water_target }} مل</small></p>
+  <div class="mbar"><i style="width:{{ [wp, 100]|min }}%"></i></div>
+  <p class="mnote">{% if wp >= 100 %}شربت كفاية النهارده{% else %}فاضل {{ g.nfu.water_target - water_total }} مل (حوالي {{ ((g.nfu.water_target - water_total) / 250)|round(0, 'ceil')|int }} كوباية){% endif %}</p>
+  <div class="row quickadd">
+    {% for ml, label in ((250, "كوباية 250"), (500, "إزازة 500")) %}<form method="post" action="{{ url_for('nutrition.add_water') }}">{{ hidden() }}<input type="hidden" name="ml" value="{{ ml }}"><button class="soft">{{ icon("plus") }}{{ label }}</button></form>{% endfor %}
+  </div>
+  <form method="post" action="{{ url_for('nutrition.add_water') }}" class="row">{{ hidden() }}<input type="number" name="ml" min="1" max="3000" placeholder="كمية تانية بالمل" aria-label="كمية المية بالمل" required><button>ضيف</button></form>
+  {% if water %}<details><summary>سجل المية ({{ water|length }})</summary><ul class="log">{% for r in water %}<li><span>{{ r.ml }} مل</span>{{ remove('water', r.id) }}</li>{% endfor %}</ul></details>{% endif %}
+</section>
+
+<section class="panel metric">
+  <header><span class="mi">{{ icon("scale") }}</span><h2>الوزن</h2></header>
+  {% set cur_w = day.weight if day and day.weight is not none else (last_weight.weight if last_weight else none) %}
+  <p class="big">{% if day and day.weight is not none %}{{ day.weight }}<small> كجم النهارده</small>{% elif last_weight %}{{ last_weight.weight }}<small> كجم آخر مرة ({{ last_weight.date[5:] }})</small>{% else %}<small>لسه مسجلتش وزن</small>{% endif %}</p>
+  {% if cur_w is not none and g.nfu.goal_weight and g.nfu.goal_start and g.nfu.goal_start != g.nfu.goal_weight %}
+  {% set gp = (100 * (g.nfu.goal_start - cur_w) / (g.nfu.goal_start - g.nfu.goal_weight))|round|int %}
+  <div class="mbar"><i style="width:{{ [[gp, 0]|max, 100]|min }}%"></i></div>
+  <p class="mnote">{% if (cur_w - g.nfu.goal_weight)|abs < 0.05 %}وصلت لهدفك{% else %}فاضل {{ (cur_w - g.nfu.goal_weight)|abs|round(1) }} كجم لهدف {{ g.nfu.goal_weight }} كجم{% endif %}</p>
+  {% else %}<p class="mnote">سجل وزنك الصبح قبل الأكل عشان القراية تبقى ثابتة.</p>{% endif %}
+  <form method="post" action="{{ url_for('nutrition.save_weight') }}" class="row">{{ hidden() }}
+    <input type="number" step="0.1" name="weight" value="{{ day.weight if day and day.weight is not none else '' }}" placeholder="وزن الصبح بالكيلو" aria-label="الوزن بالكيلو"><button>احفظ</button>
+  </form>
+</section>
+
+{% set wph = photo('workout') %}
+<section class="panel workcard{{ ' has-photo' if wph }}">
+  {% if wph %}<a class="wc-photo" href="{{ url_for('nutrition.workout_page', date=d.isoformat()) }}" tabindex="-1" aria-hidden="true"><img src="{{ wph.src }}"{% if wph.srcset %} srcset="{{ wph.srcset }}" sizes="(max-width:700px) 100vw, 420px"{% endif %} alt="" loading="lazy"></a>{% endif %}
+  <div class="wc-body">
+    <header><span class="mi">{{ icon("dumbbell") }}</span><h2>التمرين</h2></header>
+    {% if work['items'] %}<p class="big">{{ work.kcal|round|int }}<small> سعر حرقتها، {{ work['items']|length }} تمرين في {{ work.minutes|round|int }} دقيقة</small></p>
+    {% if work.train %}<p class="mnote">هدف أكلك النهارده {{ target }} سعر بدل {{ base_target }} عشان تمرينك.</p>{% endif %}
+    {% else %}<p class="mnote">لسه مفيش تمرين النهارده. أي تمرين بتسجله بيزوّد هدف أكلك على قد اللي حرقته.</p>{% endif %}
+    <a class="btn" href="{{ url_for('nutrition.workout_page', date=d.isoformat()) }}">{{ icon("plus") }}{{ "افتح التمرين" if work['items'] else "سجل تمرين" }}</a>
+  </div>
+</section>
+
+{% if score %}<section class="panel wide-card"><h2>إنجازاتك</h2><ul class="badges">
+  {% for ic, name, got in score.badges %}<li class="{{ 'got' if got }}">{{ icon(ic) }}<span>{{ name }}</span><small>{{ "اتحقق" if got else "لسه" }}</small></li>{% endfor %}
+</ul></section>{% endif %}
+</div>
+{% endblock %}

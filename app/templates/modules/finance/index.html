@@ -1,0 +1,285 @@
+{% extends "section.html" %}
+{% from "partials/ui.html" import icon %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modules/finance.css', v=app_version) }}">{% endblock %}
+{% block section_sub %}دخلك ومصروفاتك والتزاماتك وأهداف الادخار{% endblock %}
+{% block section_content %}
+<div class="mod mod-finance" id="fin-root" dir="rtl" lang="ar">
+  <div class="fin-top">
+    {% if settings and settings.monthly_budget %}<p class="pill tint">{{ icon('wallet') }}ميزانيتك الشهرية {{ settings.monthly_budget|num }} ج.م</p>{% endif %}
+    <a class="btn soft small" href="{{ url_for('finance.setup') }}">{{ icon('gear') }}إعدادات الفلوس</a>
+    <button class="lang-toggle btn soft small" id="lang-toggle" type="button" onclick="toggleLanguage()" aria-label="تبديل اللغة"><span class="flag" id="lang-flag">EN</span><span id="lang-text">العربية</span></button>
+  </div>
+        <!-- تبويبات -->
+        <div class="tabs" role="tablist" aria-label="أقسام الفلوس">
+            <button type="button" role="tab" class="tab active" data-tab="dashboard" aria-selected="true" data-i18n="tab-dashboard">الرئيسية</button>
+            <button type="button" role="tab" class="tab" data-tab="income" aria-selected="false" data-i18n="tab-income">الدخل</button>
+            <button type="button" role="tab" class="tab" data-tab="expenses" aria-selected="false" data-i18n="tab-expenses">المصروفات</button>
+            <button type="button" role="tab" class="tab" data-tab="obligations" aria-selected="false" data-i18n="tab-obligations">الالتزامات</button>
+            <button type="button" role="tab" class="tab" data-tab="analytics" aria-selected="false" data-i18n="tab-analytics">التحليلات</button>
+            <button type="button" role="tab" class="tab" data-tab="predictions" aria-selected="false" data-i18n="tab-predictions">التوقعات</button>
+            <button type="button" role="tab" class="tab" data-tab="savings" aria-selected="false" data-i18n="tab-savings">الادخار</button>
+        </div>
+
+        <!-- التبويب 1: الرئيسية (الملخص العام) -->
+        <div id="tab-dashboard" class="tab-content active">
+            <!-- بطاقات الملخص -->
+            <div class="cards">
+                <div class="card">
+                    <h3 data-i18n="summary-income-title">إجمالي الدخل هذا الشهر</h3>
+                    <p id="summary-income">ج.م 0</p>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="summary-expense-title">إجمالي المصروفات</h3>
+                    <p id="summary-expense">ج.م 0</p>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="summary-savings-title">صافي التوفير</h3>
+                    <p id="summary-savings">ج.م 0</p>
+                </div>
+            </div>
+
+            <!-- أهداف الادخار -->
+            <div class="table-container" id="dashboard-savings">
+                <div class="sg-dash-head">
+                    <h3 data-i18n="savings-title">أهداف الادخار</h3>
+                    <button type="button" class="sg-link" id="sg-manage-link" data-i18n="sg-manage-link">إدارة الأهداف</button>
+                </div>
+                <div id="dashboard-savings-list"></div>
+            </div>
+            <!-- توزيع المصروفات حسب الفئة -->
+            <div class="chart-container">
+                <div class="chart-title" data-i18n="analytics-category-chart-title">توزيع المصروفات حسب الفئة</div>
+                <canvas id="homeCategoryChart"></canvas>
+            </div>
+
+            <!-- جداول ملخص سريعة -->
+            <div class="two-col">
+                <div class="table-container summary-table-container">
+                    <h3 data-i18n="recent-transactions-title">آخر 5 معاملات</h3>
+                    <div id="recent-transactions-summary"></div>
+                </div>
+                <div class="table-container summary-table-container">
+                    <h3 data-i18n="obligations-summary-title">الالتزامات القادمة</h3>
+                    <div id="obligations-summary"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- التبويب 2: الدخل -->
+        <div id="tab-income" class="tab-content">
+            <div class="input-section">
+                <h3 data-i18n="income-title">إضافة مصدر دخل جديد</h3>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label data-i18n="income-source-label">المصدر</label>
+                        <select id="income-source">
+                            <option value="salary" data-i18n="income-source-salary">راتب أساسي</option>
+                            <option value="freelance" data-i18n="income-source-freelance">عمل حر (Freelance)</option>
+                            <option value="investment" data-i18n="income-source-investments">استثمار</option>
+                            <option value="other" data-i18n="income-source-other">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="income-amount-label">المبلغ (ج.م)</label>
+                        <input type="number" id="income-amount" placeholder="0.00">
+                    </div>
+                </div>
+                <button class="submit-btn" onclick="addIncome()" data-i18n="income-add-btn">إضافة مصدر الدخل</button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-head">
+                    <h3 data-i18n="income-table-title">مصادر الدخل الحالية</h3>
+                    <button class="reset-btn" id="reset-income-btn" onclick="resetData('income')" data-i18n="reset-income-btn">Reset</button>
+                </div>
+                <div id="income-table-container">
+                    <p class="muted">لا توجد بيانات دخل بعد</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- التبويب 3: المصروفات -->
+        <div id="tab-expenses" class="tab-content">
+            <div class="input-section">
+                <h3 data-i18n="expense-title">إضافة مصروف جديد</h3>
+                <div class="input-grid">
+                    <div class="input-group category-selector">
+                        <label data-i18n="expense-category-label">الفئة</label>
+                        <select id="expense-category" onchange="handleExpenseCategoryChange()">
+                            <option value="food" data-i18n="expense-category-food">طعام</option>
+                            <option value="transport" data-i18n="expense-category-transport">مواصلات</option>
+                            <option value="shopping" data-i18n="expense-category-shopping">تسوق</option>
+                            <option value="entertainment" data-i18n="expense-category-entertainment">ترفيه</option>
+                            <option value="utilities" data-i18n="expense-category-utilities">فواتير</option>
+                            <option value="housing" data-i18n="expense-category-housing">سكن</option>
+                            <option value="other" data-i18n="expense-category-other">أخرى</option>
+                        </select>
+                        <div id="custom-expense-category" class="custom-category-input">
+                            <input type="text" id="custom-expense-input" placeholder="أدخل الفئة المخصصة" data-i18n="expense-custom-placeholder">
+                            <div id="expense-category-preview" class="category-preview"></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="expense-amount-label">المبلغ (ج.م)</label>
+                        <input type="number" id="expense-amount" placeholder="0.00">
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="expense-desc-label">الوصف</label>
+                        <input type="text" id="expense-desc" placeholder="مثال: فاتورة كهرباء" data-i18n="expense-desc-placeholder">
+                    </div>
+                </div>
+                <button class="submit-btn" onclick="addExpense()" data-i18n="expense-add-btn">إضافة المصروف</button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-head">
+                    <h3 data-i18n="expense-table-title">آخر المصروفات</h3>
+                    <button class="reset-btn" id="reset-expenses-btn" onclick="resetData('expenses')" data-i18n="reset-expenses-btn">Reset</button>
+                </div>
+                <div id="recent-transactions">
+                    <p>جارٍ التحميل...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- التبويب 4: الالتزامات -->
+        <div id="tab-obligations" class="tab-content">
+            <div class="input-section">
+                <h3 data-i18n="obligation-title">إضافة التزام جديد</h3>
+                <div class="input-grid">
+                    <div class="input-group obligation-category-selector">
+                        <label data-i18n="obligation-category-label">الفئة</label>
+                        <select id="obligation-category" onchange="handleObligationCategoryChange()">
+                            <option value="bills" data-i18n="obligation-category-bills">فواتير</option>
+                            <option value="loans" data-i18n="obligation-category-loans">قروض</option>
+                            <option value="rent" data-i18n="obligation-category-rent">إيجار</option>
+                            <option value="insurance" data-i18n="obligation-category-insurance">تأمين</option>
+                            <option value="misc" data-i18n="obligation-category-misc">متفرقات</option>
+                            <option value="other" data-i18n="obligation-category-other">أخرى</option>
+                        </select>
+                        <div id="custom-obligation-category" class="obligation-custom-category-input">
+                            <input type="text" id="custom-obligation-input" placeholder="أدخل الفئة المخصصة" data-i18n="obligation-custom-placeholder">
+                            <div id="obligation-category-preview" class="obligation-category-preview"></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="obligation-amount-label">المبلغ (ج.م)</label>
+                        <input type="number" id="obligation-amount" placeholder="0.00">
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="obligation-due-date-label">تاريخ الاستحقاق</label>
+                        <input type="date" id="obligation-due-date">
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="obligation-desc-label">الوصف</label>
+                        <input type="text" id="obligation-desc" placeholder="مثال: قسط سيارة" data-i18n="obligation-desc-placeholder">
+                    </div>
+                </div>
+                <button class="submit-btn" onclick="addObligation()" data-i18n="obligation-add-btn">إضافة الالتزام</button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-head">
+                    <h3 data-i18n="obligation-table-title">الالتزامات الحالية</h3>
+                    <button class="reset-btn" id="reset-obligations-btn" onclick="resetData('obligations')" data-i18n="reset-obligations-btn">Reset</button>
+                </div>
+                <div id="obligations-table">
+                    <p class="muted">لا توجد التزامات بعد</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- التبويب 6: التحليلات -->
+        <div id="tab-analytics" class="tab-content">
+            <div class="cards">
+                <div class="card">
+                    <h3 data-i18n="analytics-income-title">إجمالي الدخل هذا الشهر</h3>
+                    <p id="analytics-income">ج.م 0</p>
+                    <span>من قاعدة البيانات</span>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="analytics-expense-title">إجمالي المصروفات</h3>
+                    <p id="analytics-expense">ج.م 0</p>
+                    <span>من قاعدة البيانات</span>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="analytics-savings-title">صافي الادخار</h3>
+                    <p id="analytics-savings">ج.م 0</p>
+                    <span>الدخل - المصروف - الالتزامات</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title" data-i18n="analytics-category-chart-title">توزيع المصروفات حسب الفئة</div>
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title" data-i18n="analytics-trend-chart-title">اتجاه الدخل والمصروفات (آخر 6 شهور)</div>
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- التبويب 7: التوقعات -->
+        <div id="tab-predictions" class="tab-content">
+            <div class="cards">
+                <div class="card">
+                    <h3 data-i18n="predicted-expense-title">المصروف المتوقع آخر الشهر</h3>
+                    <p id="predicted-expense">ج.م 0</p>
+                    <span data-i18n="predicted-expense-note">تقدير من معدل صرفك اليومي + الالتزامات</span>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="risk-level-title">مستوى الخطر المتوقع</h3>
+                    <p id="risk-level">غير محدد</p>
+                    <span data-i18n="risk-level-note">احتمالية تجاوز الميزانية</span>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="predicted-savings-title">الادخار المتوقع</h3>
+                    <p id="predicted-savings">ج.م 0</p>
+                    <span id="predicted-savings-note" data-i18n="predicted-savings-note">الدخل - المصروف المتوقع</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title" data-i18n="prediction-chart-title">المصروف الفعلي مقابل المتوقع</div>
+                <canvas id="predictionChart"></canvas>
+            </div>
+
+            <div class="suggestions">
+                <h3 data-i18n="suggestions-title">توصيات</h3>
+                <div id="ai-suggestions"></div>
+            </div>
+        </div>
+
+        <!-- التبويب 8: الادخار -->
+        <div id="tab-savings" class="tab-content">
+            <div class="input-section">
+                <h3 data-i18n="savings-title">إضافة هدف ادخار جديد</h3>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="sg-name" data-i18n="sg-name-label">اسم الهدف</label>
+                        <input type="text" id="sg-name" placeholder="مثال: سيارة جديدة" maxlength="80" data-i18n="sg-name-placeholder">
+                    </div>
+                    <div class="input-group">
+                        <label for="sg-target" data-i18n="sg-target-label">المبلغ المستهدف (ج.م)</label>
+                        <input type="number" id="sg-target" placeholder="0.00" min="0" step="any" data-i18n="sg-target-label">
+                    </div>
+                    <div class="input-group">
+                        <label for="sg-current" data-i18n="sg-current-label">المبلغ الحالي (ج.م)</label>
+                        <input type="number" id="sg-current" placeholder="0.00" min="0" step="any" data-i18n="sg-current-label">
+                    </div>
+                    <div class="input-group">
+                        <label for="sg-deadline" data-i18n="sg-deadline-label">الموعد المستهدف (اختياري)</label>
+                        <input type="date" id="sg-deadline" data-i18n="sg-deadline-label">
+                    </div>
+                </div>
+                <button type="button" class="submit-btn" id="sg-add-btn" data-i18n="sg-add-btn">إضافة الهدف</button>
+            </div>
+            <div id="savings-goals-container"></div>
+        </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/modules/finance.js', v=app_version) }}"></script>
+{% endblock %}

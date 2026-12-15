@@ -1,0 +1,4 @@
+{% extends "section.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modules/skincare.css', v=app_version) }}">{% endblock %}
+{% block section_content %}<div class="mod mod-skincare">{% block sk %}{% endblock %}
+<p class="sk-foot">الاقتراحات مبنية على العلامات (tags) والمكوّنات المتاحة في مصدر الداتا. دي مش تشخيص طبي ومش بتضمن إن المنتج هيناسبك. لو عندك مشكلة مستمرة استشيري دكتور جلدية.</p></div>{% endblock %}

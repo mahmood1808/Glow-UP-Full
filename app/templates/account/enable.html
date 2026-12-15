@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, csrf %}
+{% block page_class %}page-narrow{% endblock %}
+{% block content %}
+<section class="panel t-{{ m.tint }} center" style="padding:36px 22px">
+  <div class="empty-state"><span class="art">{{ icon(m.icon) }}</span><h3>قسم {{ m.title }} مش مفعّل</h3><p>{{ m.description }}. تفعّله دلوقتي؟</p></div>
+  <form method="post">{{ csrf() }}<input type="hidden" name="next" value="{{ next }}"><button class="tint">فعّل القسم</button> <a class="btn soft" href="{{ url_for('dashboard.home') }}">مش دلوقتي</a></form>
+</section>
+{% endblock %}

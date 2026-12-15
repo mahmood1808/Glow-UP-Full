@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, csrf %}
+{% block title %}الإعدادات · GlowUp{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>الإعدادات</h1><p>مسجل باسم <bdi>{{ g.user.username }}</bdi></p></div><a class="btn soft" href="{{ url_for('account.profile') }}">{{ icon('user') }}ملفي</a></div>
+
+<section class="panel" id="sections">
+  <h2>الأقسام</h2>
+  <p class="muted mb">القسم اللي تقفله بيختفي من القايمة، وبياناته بتفضل محفوظة لحد ما ترجّعه.</p>
+  <form method="post" action="{{ url_for('account.sections') }}" class="stack">
+    {{ csrf() }}
+    <div class="options">
+      {% for m in registry.sections %}
+      <label class="option t-{{ m.tint }}"><input type="checkbox" name="sections" value="{{ m.key }}" {{ 'checked' if states[m.key].enabled }}><span class="badge-ic">{{ icon(m.icon) }}</span><span><b>{{ m.title }}</b><small>{{ m.description }}</small></span><i class="tick">{{ icon('tick') }}</i></label>
+      {% endfor %}
+    </div>
+    <div class="actions mt0"><button>احفظ الأقسام</button></div>
+  </form>
+  {% for m in registry.sections if states[m.key].enabled and m.setup_endpoint %}
+    {% if loop.first %}<h3>إعدادات كل قسم</h3><ul class="list">{% endif %}
+    <li class="t-{{ m.tint }}">{{ icon(m.icon) }}<span class="grow">{{ m.title }}</span><a class="btn soft small" href="{{ url_for(m.setup_endpoint) }}">افتح الإعداد</a></li>
+    {% if loop.last %}</ul>{% endif %}
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <div class="between"><div><h2>الإشعارات والخطوات</h2><p class="muted">إشعارات ذكية على مدار اليوم وعد الخطوات من الموبايل.</p></div><a class="btn soft" href="{{ url_for('account.phone') }}">{{ icon('bell') }}افتح</a></div>
+</section>
+
+<section class="panel">
+  <h2>المظهر</h2>
+  <form method="post" action="{{ url_for('account.theme') }}" class="between">
+    {{ csrf() }}
+    <div class="seg">{% for k, v in (('auto', 'زي الجهاز'), ('light', 'فاتح'), ('dark', 'غامق')) %}<label><input type="radio" name="theme" value="{{ k }}" {{ 'checked' if prefs.theme == k }}><span>{{ v }}</span></label>{% endfor %}</div>
+    <button class="soft">احفظ</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>كلمة السر</h2>
+  <form method="post" action="{{ url_for('account.password') }}" class="grid">
+    {{ csrf() }}
+    <label>الحالية<input type="password" name="current" required autocomplete="current-password"></label>
+    <label>الجديدة<input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+    <label>أكّد الجديدة<input type="password" name="confirm" required minlength="8" autocomplete="new-password"></label>
+    <div class="wide"><button class="soft">غيّر كلمة السر</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>بياناتك</h2>
+  <p class="muted">كل بياناتك محفوظة على الجهاز ده في قاعدة بيانات واحدة، ومعاها نسخة احتياطية يومية لآخر 7 أيام:</p>
+  <p class="mt"><code class="ltr" style="font-size:.8rem;overflow-wrap:anywhere">{{ data_dir }}</code></p>
+  <div class="actions">
+    <form method="post" action="{{ url_for('account.redo_onboarding') }}">{{ csrf() }}<button class="soft">{{ icon('refresh') }}أعد أسئلة البداية</button></form>
+    <form method="post" action="{{ url_for('auth.logout') }}" data-confirm="عايز تخرج من حسابك؟">{{ csrf() }}<button class="soft">{{ icon('logout') }}خروج</button></form>
+  </div>
+</section>
+
+<details class="panel">
+  <summary><b>مسح الحساب</b></summary>
+  <form method="post" action="{{ url_for('account.delete') }}" class="grid" data-confirm="هيتمسح حسابك وكل بياناته في كل الأقسام. مفيش رجوع بعد كده.">
+    {{ csrf() }}
+    <label>اكتب اسم المستخدم للتأكيد<input name="confirm_text" required autocomplete="off"></label>
+    <label>كلمة السر<input type="password" name="password" required autocomplete="current-password"></label>
+    <div class="wide"><button class="danger">امسح حسابي نهائيًا</button></div>
+  </form>
+</details>
+{% endblock %}

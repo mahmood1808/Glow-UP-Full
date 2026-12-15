@@ -1,0 +1,2 @@
+{% from "partials/ui.html" import icon %}{% macro stepper(n) %}<div class="stepper">
+{% for i,t in [(1,'بياناتك'),(2,'منتجاتك'),(3,'روتينك')] %}<div class="s {{ 'on' if i==n }} {{ 'done' if i<n }}"><i>{% if i<n %}{{ icon('tick') }}{% else %}{{ i }}{% endif %}</i>{{ t }}</div>{% if not loop.last %}<span class="ln"></span>{% endif %}{% endfor %}</div>{% endmacro %}

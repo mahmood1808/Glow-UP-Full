@@ -1,0 +1,15 @@
+{% extends "auth/_solo.html" %}
+{% block title %}حساب جديد · GlowUp{% endblock %}
+{% block solo %}
+<h1>اعمل حسابك</h1>
+<p class="lead">حساب واحد لكل الأقسام. بياناتك بتتحفظ على جهازك بس.</p>
+<form method="post" class="stack" data-validate>
+  {{ csrf() }}
+  <label>اسمك<input name="display_name" required minlength="2" maxlength="60" autocomplete="name" value="{{ form.display_name }}" placeholder="الاسم اللي هنناديك بيه"></label>
+  <label>اسم المستخدم<input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-؀-ۿ]{3,30}" autocomplete="username" value="{{ form.username }}"><small>3 حروف على الأقل، من غير مسافات</small></label>
+  <label>كلمة السر<input type="password" name="password" required minlength="8" autocomplete="new-password"><small>8 حروف أو أرقام على الأقل</small></label>
+  <label>أكّد كلمة السر<input type="password" name="confirm" required minlength="8" autocomplete="new-password"></label>
+  <button class="block">اعمل الحساب</button>
+</form>
+<p class="switch-link">عندك حساب؟ <a href="{{ url_for('auth.login') }}">سجل دخول</a></p>
+{% endblock %}

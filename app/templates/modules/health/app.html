@@ -1,0 +1,12 @@
+{% extends "section.html" %}
+{% block title %}الصحة · GlowUp{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modules/health.css', v=app_version) }}">{% endblock %}
+{% block section_content %}
+<div class="mod mod-health">
+  <div class="wrap" id="app" tabindex="-1" data-uid="{{ g.user.id }}" data-base="/health" data-shared='{{ shared|tojson }}'>
+    <div class="loading" role="status"><span class="spinner"></span>بنجهز ملفك الصحي...</div>
+  </div>
+  <noscript><p class="note">صفحة الصحة محتاجة JavaScript يكون شغّال.</p></noscript>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/modules/health.js', v=app_version) }}"></script>{% endblock %}

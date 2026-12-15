@@ -1,0 +1,14 @@
+{% extends "onboarding/_layout.html" %}
+{% block onb %}
+<div class="center" style="display:grid;justify-items:center;gap:14px;padding-top:10px">
+  {% include "partials/orb.html" %}
+  <h1>جاهز يا {{ g.user.display_name }}</h1>
+  <p class="muted" style="max-width:440px">حسابك اتظبط. ابدأ من الرئيسية، وكل قسم هيوريك أول خطوة.</p>
+</div>
+<div class="options mt">
+  {% for m in sections %}
+  <a class="option t-{{ m.tint }}" href="{{ url_for(m.home_endpoint) }}" style="text-decoration:none"><span class="badge-ic">{{ icon(m.icon) }}</span><span><b>{{ m.title }}</b><small>{{ 'جاهز' if ready[m.key] else 'محتاج إعداد سريع لما تفتحه' }}</small></span></a>
+  {% endfor %}
+</div>
+<div class="actions" style="justify-content:center"><a class="btn" href="{{ url_for('dashboard.home') }}">افتح الرئيسية</a></div>
+{% endblock %}

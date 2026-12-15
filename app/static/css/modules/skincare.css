@@ -1,0 +1,223 @@
+.mod-skincare{--card:var(--surface);
+  --blue:var(--tint);--blue-d:var(--tint-ink);--blue-soft:var(--tint-soft);--blue-mid:color-mix(in srgb,var(--tint) 24%,var(--surface));
+  --gray:var(--sunk);--gray-d:var(--line-2);--peri:var(--t-lifestyle);
+  --bad:var(--far);--bad-soft:var(--far-soft);--warn:var(--near);--warn-soft:var(--near-soft);
+  --r:18px;}
+.mod-skincare *{box-sizing:border-box}
+.mod-skincare{scroll-behavior:smooth}
+.mod-skincare{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+.mod-skincare a{color:var(--blue-d);text-decoration:none}
+.mod-skincare a:hover{text-decoration:underline}
+.mod-skincare h1{font-size:28px;margin:0 0 4px;font-weight:700;letter-spacing:-.2px}
+.mod-skincare h2{font-size:18px;margin:0 0 12px;font-weight:700}
+.mod-skincare h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.mod-skincare .sub{color:var(--muted);margin:0 0 22px}
+.mod-skincare .hint{color:var(--muted);font-size:13.5px}
+.mod-skincare bdi{unicode-bidi:isolate}
+.mod-skincare [hidden]{display:none!important}
+.mod-skincare ::selection{background:var(--blue-mid)}
+.mod-skincare .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.mod-skincare .side{position:sticky;top:0;height:100vh;padding:24px 16px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);border-inline-end:1px solid var(--line)}
+.mod-skincare .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.5px;color:var(--ink);padding:4px 10px 18px}
+.mod-skincare .logo i{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--tint));display:grid;place-items:center;color:var(--on-tint);font-style:normal;font-size:18px;box-shadow:0 6px 14px rgba(125,189,235,.45)}
+.mod-skincare .nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;color:var(--ink-2);font-weight:600;transition:.2s var(--ease)}
+.mod-skincare .nav a svg{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mod-skincare .nav a:hover{background:var(--blue-soft);color:var(--blue-d);text-decoration:none}
+.mod-skincare .nav a.on{background:var(--blue-soft);color:var(--blue-d);box-shadow:inset 3px 0 0 var(--blue-d)}
+.mod-skincare .side .who{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--gray)}
+.mod-skincare .side .who b{display:block;font-size:14px;line-height:1.3}
+.mod-skincare .side .who a{font-size:12.5px;color:var(--muted)}
+.mod-skincare .av{width:38px;height:38px;border-radius:50%;background:var(--blue-mid);color:var(--blue-d);display:grid;place-items:center;font-weight:700;flex:none}
+.mod-skincare .content{padding:34px clamp(16px,4vw,44px) 40px;min-width:0}
+.mod-skincare .wrap{max-width:980px;margin:0 auto}
+.mod-skincare .page-in{animation:rise .45s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mod-skincare footer{max-width:980px;margin:34px auto 0;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.8}
+.mod-skincare .plain{min-height:100vh}
+.mod-skincare .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.mod-skincare .card.soft{background:var(--blue-soft);border-color:var(--blue-mid);box-shadow:none}
+.mod-skincare .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.mod-skincare .cols>.card{margin-bottom:0}
+.mod-skincare .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mod-skincare .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mod-skincare .row.sb{justify-content:space-between}
+.mod-skincare .hero{background:linear-gradient(135deg,var(--tint-soft) 0%,var(--tint-soft) 55%,var(--sunk) 100%);border-radius:28px;padding:28px 30px;margin-bottom:20px;position:relative;overflow:hidden;border:1px solid var(--blue-mid)}
+.mod-skincare .hero:after{content:"";position:absolute;inset-inline-start:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.55)}
+.mod-skincare .hero h1{position:relative;z-index:1}
+.mod-skincare .hero p,.mod-skincare .hero .row{position:relative;z-index:1}
+.mod-skincare button,.mod-skincare .btn{font-family:inherit;font-size:15px;font-weight:700;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:var(--ink-2);padding:12px 24px;border-radius:14px;transition:transform .15s var(--ease),box-shadow .2s,background .2s;box-shadow:0 6px 16px rgba(125,189,235,.35)}
+.mod-skincare button:hover,.mod-skincare .btn:hover{transform:translateY(-1px);background:var(--tint);text-decoration:none;box-shadow:0 10px 22px rgba(125,189,235,.4)}
+.mod-skincare button:active,.mod-skincare .btn:active{transform:none}
+.mod-skincare .btn.ghost,.mod-skincare button.ghost{background:var(--gray);color:var(--ink-2);box-shadow:none}
+.mod-skincare .btn.ghost:hover,.mod-skincare button.ghost:hover{background:var(--line)}
+.mod-skincare button.mini{padding:4px 14px;font-size:12.5px;border-radius:999px;box-shadow:none}
+.mod-skincare .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mod-skincare label{display:block;font-weight:600;margin:12px 0 6px}
+.mod-skincare input[type=text],.mod-skincare input[type=password]{width:100%;font-family:inherit;font-size:16px;padding:12px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--sunk);color:var(--ink);transition:.2s}
+.mod-skincare input[type=text]:focus,.mod-skincare input[type=password]:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(125,189,235,.22);background:var(--surface)}
+.mod-skincare .err{background:var(--bad-soft);color:var(--far);padding:11px 16px;border-radius:14px;margin-bottom:14px;font-weight:600}
+.mod-skincare .opts{display:flex;flex-wrap:wrap;gap:8px}
+.mod-skincare .opts label{position:relative;margin:0;padding:9px 18px;border-radius:999px;background:var(--gray);border:1.5px solid transparent;font-weight:600;color:var(--ink-2);cursor:pointer;transition:.18s var(--ease)}
+.mod-skincare .opts label input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.mod-skincare .opts label:hover{background:var(--line)}
+.mod-skincare .opts label:has(input:checked){background:var(--blue-soft);border-color:var(--blue);color:var(--blue-d)}
+.mod-skincare .opts label:has(input:checked):before{content:"\2713\00a0";font-weight:700}
+.mod-skincare .opts label:has(input:focus-visible){outline:3px solid rgba(125,189,235,.5)}
+.mod-skincare .opts label .hint{font-weight:500}
+.mod-skincare .badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:2px 11px;border-radius:999px;background:var(--blue-soft);color:var(--blue-d)}
+.mod-skincare .badge.ok{background:var(--ok-soft);color:var(--ok)}
+.mod-skincare .badge.bad{background:var(--bad-soft);color:var(--bad)}
+.mod-skincare .badge.neu{background:var(--gray);color:var(--ink-2)}
+.mod-skincare .badge.warn{background:var(--warn-soft);color:var(--warn)}
+.mod-skincare .pill{font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--gray);color:var(--ink-2)}
+.mod-skincare .pill.t-Low{background:var(--ok-soft);color:var(--ok)}
+.mod-skincare .pill.t-Medium{background:var(--tint-soft);color:var(--tint-ink)}
+.mod-skincare .pill.t-High{background:var(--accent-soft);color:var(--accent)}
+.mod-skincare .chip{display:inline-block;background:var(--blue-soft);color:var(--blue-d);font-size:12.5px;font-weight:600;padding:1px 10px;border-radius:999px;margin:2px 3px 2px 0}
+.mod-skincare .ico{width:50px;height:50px;border-radius:16px;background:var(--blue-soft);display:grid;place-items:center;flex:none}
+.mod-skincare .ico svg{width:34px;height:34px}
+.mod-skincare .ico.sm{width:40px;height:40px;border-radius:13px}
+.mod-skincare .ico.sm svg{width:28px;height:28px}
+.mod-skincare .steps{display:flex;flex-direction:column}
+.mod-skincare .step{display:flex;gap:14px;padding:16px 0;border-bottom:1px dashed var(--line);position:relative}
+.mod-skincare .step:last-child{border-bottom:0;padding-bottom:4px}
+.mod-skincare .step .info{flex:1;min-width:0}
+.mod-skincare .step .lbl{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.2px}
+.mod-skincare .step .pname{font-weight:700;line-height:1.5}
+.mod-skincare .step .brand{color:var(--muted);font-size:13.5px}
+.mod-skincare .step .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.mod-skincare .have{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.mod-skincare details{margin-top:8px;font-size:14px}
+.mod-skincare details summary{cursor:pointer;color:var(--blue-d);font-weight:600}
+.mod-skincare details>div{margin-top:6px;color:var(--ink-2)}
+.mod-skincare .reasons{margin:8px 0 0;padding-inline-start:20px;color:var(--ink-2);font-size:14px}
+.mod-skincare .warnbox{background:var(--warn-soft);border:1px solid var(--near-soft);color:var(--near);border-radius:18px;padding:14px 18px;margin:0 0 18px}
+.mod-skincare .warnbox p{margin:6px 0 0}
+.mod-skincare .piclink{font-size:12.5px;color:var(--muted);font-weight:600}
+.mod-skincare .piclink.pl{font-size:15px;margin-inline-start:4px;text-decoration:none}
+.mod-skincare .stepper{display:flex;align-items:center;gap:8px;margin:0 0 22px}
+.mod-skincare .stepper .s{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--muted);font-size:14px}
+.mod-skincare .stepper .s i{width:28px;height:28px;border-radius:50%;background:var(--gray);display:grid;place-items:center;font-style:normal;font-size:13px}
+.mod-skincare .stepper .s.on{color:var(--blue-d)}
+.mod-skincare .stepper .s.on i{background:var(--blue);color:var(--ink-2)}
+.mod-skincare .stepper .s.done i{background:var(--ok-soft);color:var(--ok)}
+.mod-skincare .stepper .ln{flex:0 0 28px;height:2px;background:var(--line)}
+.mod-skincare .bar{height:10px;background:var(--gray);border-radius:99px;overflow:hidden;flex:1}
+.mod-skincare .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--tint));transition:width .6s var(--ease)}
+.mod-skincare .meter{display:flex;align-items:center;gap:10px;margin:6px 0}
+.mod-skincare .meter b{min-width:44px;text-align:end}
+.mod-skincare .rings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.mod-skincare .ringcard{display:flex;gap:18px;align-items:center}
+.mod-skincare .ring{--p:0;--c:var(--blue);width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--gray) 0);display:grid;place-items:center;position:relative;flex:none;transition:.6s}
+.mod-skincare .ring:after{content:"";position:absolute;inset:11px;background:var(--card);border-radius:50%}
+.mod-skincare .ring b{position:relative;z-index:1;font-size:24px;font-weight:700}
+.mod-skincare .ringcard.pm .ring{--c:var(--peri)}
+.mod-skincare .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:120px;margin-top:6px}
+.mod-skincare .week .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.mod-skincare .week .b{width:100%;max-width:34px;border-radius:10px 10px 6px 6px;background:var(--blue-mid);min-height:6px;transition:height .6s var(--ease)}
+.mod-skincare .week .c.today .b{background:var(--blue)}
+.mod-skincare .week .c.today{color:var(--blue-d)}
+.mod-skincare .week .c.off .b{background:var(--gray)}
+.mod-skincare .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mod-skincare .stat{background:var(--gray);border-radius:18px;padding:14px 12px;text-align:center}
+.mod-skincare .stat b{display:block;font-size:24px;font-weight:700;color:var(--blue-d);line-height:1.3}
+.mod-skincare .stat span{font-size:12.5px;color:var(--ink-2);line-height:1.4;display:block}
+.mod-skincare .tick{width:100%;display:flex;align-items:center;gap:12px;text-align:start;background:var(--gray);color:var(--ink);box-shadow:none;border-radius:16px;padding:11px 14px;margin-bottom:8px;font-weight:600}
+.mod-skincare .tick:hover{background:var(--line);box-shadow:none;transform:none}
+.mod-skincare .tick .box{width:26px;height:26px;border-radius:50%;border:2px solid var(--gray-d);display:grid;place-items:center;color:var(--on-tint);font-size:14px;flex:none;transition:.2s}
+.mod-skincare .tick small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.mod-skincare .tick.on{background:var(--ok-soft)}
+.mod-skincare .tick.on .box{background:var(--ok);border-color:var(--ok)}
+.mod-skincare .faces{display:flex;gap:10px}
+.mod-skincare .faces form{margin:0}
+.mod-skincare .faces button{font-size:26px;padding:6px 12px;background:var(--gray);box-shadow:none;border-radius:16px}
+.mod-skincare .faces button.sel{background:var(--blue-mid);outline:2px solid var(--blue)}
+.mod-skincare .strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:6px}
+.mod-skincare .day{flex:0 0 60px;text-align:center;color:var(--muted);font-size:12px;font-weight:600;padding:8px 0;border-radius:16px}
+.mod-skincare .day:hover{text-decoration:none;background:var(--gray)}
+.mod-skincare .day.sel{background:var(--blue-soft);color:var(--blue-d)}
+.mod-skincare .day.off{opacity:.4}
+.mod-skincare .dot{--p:0;width:38px;height:38px;border-radius:50%;margin:0 auto 4px;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--gray) 0);display:grid;place-items:center;position:relative;color:var(--ink)}
+.mod-skincare .dot:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card)}
+.mod-skincare .dot span{position:relative;z-index:1;font-size:13px;font-weight:700}
+.mod-skincare .pred{padding:12px 0;border-bottom:1px dashed var(--line)}
+.mod-skincare .pred:last-of-type{border-bottom:0}
+.mod-skincare .pred .n{font-weight:700}
+.mod-skincare .pred .m{font-size:14px;color:var(--ink-2)}
+.mod-skincare .onb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mod-skincare .onb a{display:block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;color:var(--ink);transition:.2s var(--ease)}
+.mod-skincare .onb a:hover{text-decoration:none;transform:translateY(-3px);box-shadow:var(--shadow)}
+.mod-skincare .onb .n{width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--ink-2);display:grid;place-items:center;font-weight:700;margin-bottom:10px}
+.mod-skincare .onb a.done .n{background:var(--ok-soft);color:var(--ok)}
+.mod-skincare .onb a.done{opacity:.8}
+.mod-skincare .picker{padding:16px 0;border-bottom:1px dashed var(--line)}
+.mod-skincare .picker:last-of-type{border-bottom:0}
+.mod-skincare .picker>label{margin:0 0 2px;font-size:16px;font-weight:700}
+.mod-skincare .picker .hint.sh{margin:0 0 8px}
+.mod-skincare .selected{display:flex;gap:14px;align-items:center;background:var(--ok-soft);border:1.5px solid var(--ok-soft);border-radius:18px;padding:12px 14px}
+.mod-skincare .selected .info{flex:1;min-width:0}
+.mod-skincare .selected .ok{color:var(--ok);font-weight:700;font-size:13px}
+.mod-skincare .selected .nm{font-weight:700;line-height:1.5}
+.mod-skincare .selected .meta{color:var(--muted);font-size:13px}
+.mod-skincare .selected button{padding:6px 16px;font-size:13px;background:var(--surface);box-shadow:none}
+.mod-skincare .brandbox{position:relative}
+.mod-skincare .blist{margin-top:8px;display:grid;gap:3px;max-height:290px;overflow:auto;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.mod-skincare .bitem{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;color:var(--ink);border-radius:11px;padding:8px 12px;font-weight:600;box-shadow:none}
+.mod-skincare .bitem:hover,.mod-skincare .bitem.act{background:var(--blue-soft);transform:none;box-shadow:none}
+.mod-skincare .bitem small{color:var(--muted);font-weight:600;background:var(--gray);border-radius:99px;padding:0 9px}
+.mod-skincare .brandbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 10px;font-weight:700}
+.mod-skincare .brandbar button{padding:5px 14px;font-size:13px}
+.mod-skincare .plist{max-height:360px;overflow:auto;margin-top:10px;display:grid;gap:8px}
+.mod-skincare .prodrow{display:flex;gap:6px;align-items:center}
+.mod-skincare .prodrow .rcard{flex:1}
+.mod-skincare .rcard{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:none;font-weight:600}
+.mod-skincare .rcard:hover{border-color:var(--blue);background:var(--sunk);transform:none;box-shadow:none}
+.mod-skincare .rcard .info{flex:1;min-width:0}
+.mod-skincare .rcard .nm{line-height:1.45}
+.mod-skincare .rcard .meta{color:var(--muted);font-size:12.5px;font-weight:500}
+.mod-skincare .allcat{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);font-weight:600;margin-top:10px}
+.mod-skincare .qwrap .q{display:none}
+.mod-skincare .qwrap.js .q.on{display:block;animation:rise .35s var(--ease)}
+.mod-skincare .qwrap:not(.js) .q{display:block}
+.mod-skincare .qprog{height:8px;background:var(--gray);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.mod-skincare .qprog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--tint));width:0;transition:width .4s var(--ease)}
+.mod-skincare .qopts{display:grid;gap:10px}
+.mod-skincare .qopts label{margin:0;padding:14px 18px;border-radius:16px;background:var(--gray);border:1.5px solid transparent;font-weight:600;cursor:pointer;position:relative;transition:.18s}
+.mod-skincare .qopts label input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.mod-skincare .qopts label:hover{background:var(--line)}
+.mod-skincare .qopts label:has(input:checked){background:var(--blue-soft);border-color:var(--blue);color:var(--blue-d)}
+.mod-skincare .qsens{display:flex;gap:8px;flex-wrap:wrap}
+.mod-skincare .landing{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:40px;max-width:1080px;margin:0 auto;padding:40px 24px}
+.mod-skincare .landing .pitch h1{font-size:38px;line-height:1.35;margin:14px 0 10px}
+.mod-skincare .landing .pitch p{color:var(--ink-2);font-size:17px}
+.mod-skincare .feat{display:grid;gap:12px;margin-top:22px}
+.mod-skincare .feat div{display:flex;gap:12px;align-items:center;font-weight:600;color:var(--ink-2)}
+.mod-skincare .feat span{width:38px;height:38px;border-radius:13px;background:var(--blue-soft);display:grid;place-items:center;font-size:18px;flex:none}
+.mod-skincare .authcard{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:30px;box-shadow:0 18px 50px rgba(55,95,135,.12)}
+@media(max-width:860px){.mod-skincare .shell{grid-template-columns:1fr}
+.mod-skincare .side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20;border-top:1px solid var(--line);border-inline-end:0;justify-content:space-around;gap:0}
+.mod-skincare .side .logo,.mod-skincare .side .who{display:none}
+.mod-skincare .nav{display:flex;width:100%;justify-content:space-around}
+.mod-skincare .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px;border-radius:12px;text-align:center}
+.mod-skincare .nav a.on{box-shadow:none}
+.mod-skincare .content{padding:20px 16px 96px}
+.mod-skincare .mtop{display:flex!important}
+.mod-skincare .cols,.mod-skincare .rings,.mod-skincare .onb,.mod-skincare .cols3{grid-template-columns:1fr}
+.mod-skincare .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mod-skincare .landing{grid-template-columns:1fr;gap:20px;padding:24px 16px}
+.mod-skincare .landing .pitch h1{font-size:28px}
+.mod-skincare h1{font-size:24px}}
+.mod-skincare .mtop{display:none;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mod-skincare .mtop .logo{padding:0}
+@media(prefers-reduced-motion:reduce){.mod-skincare *{animation:none!important;transition:none!important}}
+.mod-skincare .chipn{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--blue-l,var(--tint-soft));color:var(--blue-d,var(--tint-ink));font-size:13px;font-weight:600}
+/* GlowUp integration */
+.mod-skincare{background:none;font-size:15px}
+.mod-skincare h1{font-family:var(--display);font-weight:600;font-size:1.45rem}
+.mod-skincare h2,.mod-skincare h3{font-family:var(--display);font-weight:600}
+.mod-skincare .box .ic,.mod-skincare .n .ic,.mod-skincare .stepper i .ic{width:15px;height:15px;stroke-width:2.4}
+.mod-skincare .badge .ic{width:14px;height:14px;stroke-width:2.2;vertical-align:-2px}
+.mod-skincare svg.face{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;display:block;margin:auto}
+.mod-skincare .sk-foot{color:var(--muted);font-size:.78rem;text-align:center;max-width:640px;margin:26px auto 0;line-height:1.8}
+.mod-skincare .page-in{animation:none}
+.mod-skincare .ringcard{flex-wrap:wrap}.mod-skincare .tick small{overflow-wrap:anywhere}

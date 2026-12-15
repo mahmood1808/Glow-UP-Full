@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, flashes, csrf %}{% from "partials/logo.html" import mark %}
+{% block title %}إعداد حسابك · GlowUp{% endblock %}
+{% block body %}
+{% set now = step or (current_section.key if current_section else '') %}
+{% set keys = (onboarding_steps or [])|map(attribute=0)|list %}
+{% set idx = keys.index(now) if now in keys else 0 %}
+<div class="onb-wrap">
+  <div class="onb-top">
+    <span class="brand">{{ mark(30) }}<span>GlowUp</span></span>
+    {% if now not in ('info', 'goals') and now %}<form method="post" action="{{ url_for('onboarding.skip', key=now) }}">{{ csrf() }}<button class="ghost">تخطّى دلوقتي</button></form>{% endif %}
+  </div>
+  {% if onboarding_steps %}
+  <p class="steplabel">خطوة {{ idx + 1 }} من {{ keys|length }}: {{ onboarding_steps[idx][1] }}</p>
+  <ol class="steps" aria-hidden="true">{% for k, label in onboarding_steps %}<li class="{{ 'done' if loop.index0 < idx else 'now' if loop.index0 == idx }}"></li>{% endfor %}</ol>
+  {% endif %}
+  {{ flashes() }}
+  {% block onb %}{% endblock %}
+</div>
+{% endblock %}

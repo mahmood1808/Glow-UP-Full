@@ -1,0 +1,32 @@
+{% extends "modules/skincare/_layout.html" %}{% from "modules/skincare/_ui.html" import stepper %}{% from "partials/ui.html" import icon, csrf %}
+{% macro row(it) %}
+<div class="step"><div class="info"><div class="lbl">{{ it.label }}</div>
+{% if it.product %}<div class="pname"><bdi>{{ it.product.name }}</bdi></div>
+{% if it.product.brand %}<div class="brand"><bdi>{{ it.product.brand }}</bdi>{% if it.product.country=='Egypt' %} · مصري{% endif %}</div>{% endif %}
+<div class="tags">
+ {% if it.source=='yours_keep' %}<span class="badge ok">من منتجاتك{{ icon('tick') }}</span>
+ {% elif it.source=='yours_unverified' %}<span class="badge neu">من منتجاتك</span>
+ {% elif it.source=='yours_not_found' %}<span class="badge neu">من منتجاتك (مش في الداتا)</span>
+ {% elif it.source=='replaced' %}<span class="badge bad">بديل لمنتجك</span>
+ {% else %}<span class="badge">ترشيح</span>{% endif %}
+ {% if it.product.budget_tier %}<span class="pill t-{{ it.product.budget_tier }}">{{ TIER_AR[it.product.budget_tier] }}</span>{% endif %}</div>
+ {% if it.product.benefits or it.alternatives or it.product.country=='Egypt' %}<details><summary>تفاصيل</summary>
+  {% if it.product.country=='Egypt' and it.product.row_id is not none %}<div>منتج من السوق المصري: ملاءمته متقدّرة من نوع البشرة ووصف المنتج (مفيش قايمة مكوّنات).</div>{% endif %}
+  {% if it.product.benefits %}<div>مناسب لـ: {% for b in it.product.benefits %}<span class="chip">{{ CONCERN_AR[b] }}</span>{% endfor %}</div>{% endif %}
+  {% if it.alternatives %}<div>بدائل: {% for a in it.alternatives %}<span class="chip"><bdi>{{ a.brand }} {{ a.name }}</bdi></span>{% endfor %}</div>{% endif %}</details>{% endif %}
+<form method="post" action="{{ url_for('skincare.routine_have') }}" class="have">{{ csrf() }}<input type="hidden" name="step" value="{{ it.step_key }}">
+ {% if it.have %}<span class="badge ok">{{ icon('tick') }}عندي المنتج ده</span><button class="mini ghost" name="have" value="0">لسه معنديش</button>
+ {% else %}<span class="badge neu">لسه معنديش</span><button class="mini" name="have" value="1">{{ icon('tick') }}جبته / عندي</button>{% endif %}</form>
+{% else %}<div class="hint">مفيش منتج مناسب لبياناتك في الخطوة دي (ممكن تغيّري الفلاتر)</div>{% endif %}</div></div>
+{% endmacro %}
+{% block sk %}
+<h1>روتينك</h1><p class="sub">بشرة {{ SKIN_AR[p.skin_type] }}{{ ' وحساسة' if p.sensitive }}{% if p.concerns %} · {% for c in p.concerns %}{{ CONCERN_AR[c] }}{{ '، ' if not loop.last }}{% endfor %}{% endif %}</p>
+{{ stepper(3) }}
+<div class="card soft"><b>علّمي على المنتجات اللي عندك فعلاً.</b> المنتج اللي لسه مشتريتيهوش (زي أي ترشيح جديد) <b>مش بيتحسب</b> في نسبة الإنجاز في المتابعة، عشان متتحسبيش مقصّرة في حاجة مش معاكي. أول ما تجيبيه علّمي عليه وهيدخل الحساب.</div>
+{% if warnings %}<div class="warnbox"><b>تنبيهات على الروتين</b>{% for w in warnings %}<p>{{ w }}</p>{% endfor %}</div>{% endif %}
+<div class="cols">
+<div class="card"><h2>{{ icon('sun') }} الصبح</h2><div class="steps">{% for it in routine.AM %}{{ row(it) }}{% endfor %}</div></div>
+<div class="card"><h2>{{ icon('moon') }} الليل</h2><div class="steps">{% for it in routine.PM %}{{ row(it) }}{% endfor %}</div></div></div>
+<p class="hint" style="margin-top:14px">لو الروتين فيه مكوّنات قوية (Retinol, AHA/BHA) ابدئي بالتدريج وجرّبي على جزء صغير الأول، ومتستخدميش أكتر من مكوّن قوي في نفس الليلة.</p>
+<div class="actions"><a class="btn" href="{{ url_for('skincare.home') }}">ابدئي المتابعة ←</a><a class="btn ghost" href="{{ url_for('skincare.setup') }}">تغيير إجاباتي</a></div>
+{% endblock %}

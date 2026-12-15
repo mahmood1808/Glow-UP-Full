@@ -1,0 +1,9 @@
+{# The GlowUp mark: four section arcs around a marigold glow #}
+{% macro mark(size=30) %}<svg class="mark" viewBox="0 0 40 40" width="{{ size }}" height="{{ size }}" aria-hidden="true">
+<circle cx="20" cy="20" r="17" fill="none" stroke="var(--t-nutrition)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="20 87" transform="rotate(-90 20 20)"/>
+<circle cx="20" cy="20" r="17" fill="none" stroke="var(--t-skincare)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="20 87" stroke-dashoffset="-26.7" transform="rotate(-90 20 20)"/>
+<circle cx="20" cy="20" r="17" fill="none" stroke="var(--t-finance)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="20 87" stroke-dashoffset="-53.4" transform="rotate(-90 20 20)"/>
+<circle cx="20" cy="20" r="17" fill="none" stroke="var(--t-lifestyle)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="20 87" stroke-dashoffset="-80.1" transform="rotate(-90 20 20)"/>
+<circle cx="20" cy="20" r="7.5" fill="var(--glow)"/><circle cx="20" cy="20" r="11.5" fill="var(--glow)" opacity=".18"/>
+</svg>{% endmacro %}
+{% macro brand(size=30) %}<span class="brand">{{ mark(size) }}<span>GlowUp</span></span>{% endmacro %}

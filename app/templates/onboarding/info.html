@@ -1,0 +1,21 @@
+{% extends "onboarding/_layout.html" %}
+{% block onb %}
+<h1>خلّينا نتعرف عليك</h1>
+<p class="muted mb">الإجابات دي بتستخدمها كل الأقسام، فمش هنسألك عليها تاني.</p>
+<form method="post" class="panel stack" data-validate>
+  {{ csrf() }}
+  <label>اسمك<input name="display_name" required minlength="2" maxlength="60" value="{{ request.form.display_name or g.user.display_name }}"></label>
+  <div class="grid mt0">
+    <label>السن<input type="number" name="age" min="13" max="100" required value="{{ p.age or '' }}" inputmode="numeric"></label>
+    <fieldset><legend>النوع</legend><div class="seg">{% for k, v in genders.items() %}<label><input type="radio" name="gender" value="{{ k }}" required {{ 'checked' if p.gender == k }}><span>{{ v }}</span></label>{% endfor %}</div></fieldset>
+  </div>
+  <div class="grid mt0">
+    <label>الطول (سم)<input type="number" name="height_cm" min="120" max="230" step="0.5" value="{{ p.height_cm or '' }}" inputmode="decimal"><small>لحساب السعرات ومؤشر الكتلة</small></label>
+    <label>الوزن (كجم)<input type="number" name="weight_kg" min="30" max="300" step="0.1" value="{{ p.weight_kg or '' }}" inputmode="decimal"><small>لحسابات التغذية والصحة</small></label>
+  </div>
+  <fieldset><legend>حركتك في اليوم العادي</legend>
+    <div class="options">{% for k, (title, sub) in levels.items() %}<label class="option"><input type="radio" name="activity_level" value="{{ k }}" {{ 'checked' if p.activity_level == k }}><span><b>{{ title }}</b><small>{{ sub }}</small></span><i class="tick">{{ icon('tick') }}</i></label>{% endfor %}</div>
+  </fieldset>
+  <div class="actions"><button>كمّل</button></div>
+</form>
+{% endblock %}

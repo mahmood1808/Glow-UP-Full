@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon %}
+{% block title %}{{ current_section.title }} · GlowUp{% endblock %}
+{% block content %}
+{% if not hide_section_head %}
+{% set on_workout = request.blueprint == 'nutrition' and request.endpoint and ('workout' in request.endpoint or 'routine' in request.endpoint or 'exercise' in request.endpoint) %}
+{% set ph = photo('workout') if on_workout else photo(current_section.key) %}
+<div class="section-head{{ ' has-photo' if ph }}{{ ' ph-workout' if on_workout }}">
+  <span class="badge-ic">{{ icon(current_section.icon) }}</span>
+  <div><h1>{% block section_title %}{{ current_section.title }}{% endblock %}</h1><p>{% block section_sub %}{{ current_section.description }}{% endblock %}</p></div>
+  {% if ph %}<span class="sh-photo" aria-hidden="true"><img src="{{ ph.src }}"{% if ph.srcset %} srcset="{{ ph.srcset }}" sizes="(max-width:560px) 60vw, 420px"{% endif %} alt="" decoding="async"></span>{% endif %}
+</div>
+{% set tabs = current_section.tabs + (registry.children(current_section.key)|map(attribute='tabs')|sum(start=[])) %}
+{% if tabs %}<nav class="subnav" aria-label="{{ current_section.title }}">
+  {% for endpoint, label, ic, group in tabs %}{% set ep, hash_sep, frag = endpoint.partition('#') %}<a href="{{ url_for(ep) }}{{ '#' ~ frag if frag }}"{% if frag %} data-hash="{{ frag }}"{% endif %} {% if not frag and (request.endpoint in group or request.endpoint == ep) %}aria-current="page"{% endif %}>{{ icon(ic) }}{{ label }}</a>{% endfor %}
+</nav>{% endif %}
+{% endif %}
+{% block section_content %}{% endblock %}
+{% endblock %}

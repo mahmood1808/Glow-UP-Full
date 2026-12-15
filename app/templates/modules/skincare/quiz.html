@@ -1,0 +1,30 @@
+{% extends "modules/skincare/_layout.html" %}{% from "partials/ui.html" import icon, csrf %}{% block sk %}
+<h1>اختبار نوع البشرة</h1><p class="sub">دقيقة واحدة وهنقولك نوع بشرتك الأقرب.</p>
+{% if err %}<div class="err">{{ err }}</div>{% endif %}
+{% if result %}
+<div class="card" style="text-align:center;padding:34px 22px"><div class="ico" style="width:72px;height:72px;margin:0 auto 12px;border-radius:24px;font-size:34px"></div>
+<h1 style="font-size:26px">بشرتك غالباً <span style="color:var(--blue-d)">{{ SKIN_AR[result.skin_type] }}</span>{% if result.sensitive %} وحساسة{% endif %}</h1>
+<p style="max-width:520px;margin:10px auto">{{ q.EXPLAIN[result.skin_type] }}</p>
+{% if result.sensitive %}<p style="max-width:520px;margin:6px auto">إجاباتك بتقول إن بشرتك <b>حساسة</b>، فهنفضّل المنتجات اللطيفة ونبعد عن المهيّجة.</p>{% endif %}
+<p class="hint" style="max-width:520px;margin:10px auto">ده تقدير مبدئي من إجاباتك مش تشخيص طبي، وتقدري تغيّريه بإيدك في الصفحة الجاية.</p>
+<div class="actions" style="justify-content:center"><a class="btn" href="{{ url_for('skincare.setup', skin_type=result.skin_type, sensitive='yes' if result.sensitive else 'no') }}">استخدمي النتيجة وكمّلي ←</a>
+<a class="btn ghost" href="{{ url_for('skincare.skin_quiz') }}">أعيد الاختبار</a></div></div>
+{% else %}
+<form method="post" id="qf">{{ csrf() }}<div class="qwrap" id="qw"><div class="qprog"><i id="qp"></i></div>
+{% for text,opts in q.SKIN_QUESTIONS %}{% set i=loop.index0 %}<div class="card q"><p class="hint" style="margin:0">سؤال {{ loop.index }} من {{ q.SKIN_QUESTIONS|length + 1 }}</p><h2 style="font-size:20px;margin:4px 0 14px">{{ text }}</h2><div class="qopts">
+{% for o,_ in opts %}<label><input type="radio" name="q{{ i }}" value="{{ loop.index0 }}" required>{{ o }}</label>{% endfor %}</div></div>{% endfor %}
+<div class="card q"><p class="hint" style="margin:0">السؤال الأخير: حساسية بشرتك</p><h2 style="font-size:20px;margin:4px 0 6px">بتحصل معاكي الحاجات دي؟</h2>
+{% for text,_ in q.SENS_QUESTIONS %}{% set i=loop.index0 %}<p style="margin:14px 0 6px;font-weight:600">{{ text }}</p><div class="opts qsens">
+{% for o,v in q.SENS_OPTIONS %}<label><input type="radio" name="s{{ i }}" value="{{ v }}" required>{{ o }}</label>{% endfor %}</div>{% endfor %}
+<div class="actions"><button id="qsubmit">شوفي نتيجتي </button></div></div>
+<div class="actions" id="qnav" hidden><button type="button" class="ghost" id="qback">→ السابق</button></div>
+<div class="actions"><a class="btn ghost" href="{{ url_for('skincare.setup') }}">لأ، أنا عارفة نوع بشرتي</a></div></div></form>
+<script>
+(function(){const w=document.getElementById('qw'),qs=[...w.querySelectorAll('.q')],bar=document.getElementById('qp'),nav=document.getElementById('qnav');let i=0;
+ w.classList.add('js');
+ function show(n){i=n;qs.forEach((q,k)=>q.classList.toggle('on',k===n));bar.style.width=((n+1)/qs.length*100)+'%';nav.hidden=n===0;if(n===qs.length-1)document.getElementById('qsubmit').scrollIntoView({block:'nearest'});}
+ qs.slice(0,-1).forEach((q,k)=>q.querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>setTimeout(()=>show(k+1),220))));
+ document.getElementById('qback').onclick=()=>show(Math.max(0,i-1));
+ show(0);})();
+</script>
+{% endif %}{% endblock %}

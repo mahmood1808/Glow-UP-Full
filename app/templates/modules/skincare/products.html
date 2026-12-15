@@ -1,0 +1,75 @@
+{% extends "modules/skincare/_layout.html" %}{% from "modules/skincare/_ui.html" import stepper %}{% from "partials/ui.html" import icon, csrf %}{% block sk %}
+<h1>منتجاتك الحالية</h1><p class="sub">اختاري البراند الأول وبعدها المنتج، وهنقولك مناسب لبشرتك ولا لأ قبل ما نرشّحلك حاجة.</p>
+{{ stepper(2) }}
+<form method="post">{{ csrf() }}<div class="card">
+<p class="hint" style="margin:0 0 4px">لكل خطوة: <b>1)</b> اختاري البراند <b>2)</b> اختاري المنتج <b>3)</b> اتأكدي من الاسم. تقدري تختاري أي منتج عندك حتى لو غالي أو من فئة تانية. اللي مش بتستخدميه سيبيه فاضي.</p>
+{% for s in steps %}<div class="picker" data-step="{{ s.key }}"><label>{{ STEP_AR[s.key] }}</label>{% if STEP_HINT.get(s.key) %}<p class="hint sh">{{ STEP_HINT[s.key] }}</p>{% endif %}
+<div class="selected" hidden></div>
+<div class="flow">
+ <div class="brandbox"><input type="text" class="bq" dir="ltr" placeholder="اكتبي اسم البراند أو اضغطي هنا لعرض البراندات" autocomplete="off"><div class="blist" hidden></div></div>
+ <div class="prodbox" hidden>
+  <div class="brandbar"><span>البراند: <b class="bn" dir="ltr"></b></span><button type="button" class="ghost chg">غيّري البراند</button></div>
+  <input type="text" class="pq" dir="ltr" placeholder="ابحثي في منتجات البراند (اختياري)" autocomplete="off">
+  <div class="plist results"></div>
+  <label class="allcat"><input type="checkbox"> اعرضي كل فئات منتجات البراند{% if not s.get('any_category') %} (مش بس {{ STEP_AR[s.key] }}){% endif %}</label>
+ </div>
+</div>
+<input type="hidden" name="own_{{ s.key }}" value="{{ owned.get(s.key,'') }}"></div>{% endfor %}</div>
+<div class="actions"><button>شوفي هل مناسبة ←</button><a class="btn ghost" href="{{ url_for('skincare.build') }}">مش بستخدم منتجات، كمّلي</a></div></form>
+<script>
+const SAVED={{ cards|tojson }};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hue=t=>[...String(t)].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
+
+const get=async u=>{try{const r=await fetch(u);return await r.json();}catch(e){return [];}};
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff ]+/g,' ').replace(/\s+/g,' ').trim();
+const compact=s=>norm(s).replace(/ /g,'');
+/* rank: starts with the typed text (0) < a word starts with it (1) < contains it (2) < no match */
+function rank(text,q){const t=norm(text),n=norm(q);if(!n)return 3;if(t.startsWith(n))return 0;if((' '+t).includes(' '+n))return 1;if(t.includes(n)||compact(text).includes(compact(q)))return 2;return -1;}
+document.querySelectorAll('.picker').forEach(box=>{
+ const step=box.dataset.step,hid=box.querySelector('input[type=hidden]'),sel=box.querySelector('.selected'),
+  flow=box.querySelector('.flow'),bq=box.querySelector('.bq'),blist=box.querySelector('.blist'),
+  prodbox=box.querySelector('.prodbox'),bn=box.querySelector('.bn'),pq=box.querySelector('.pq'),
+  plist=box.querySelector('.plist'),allcat=box.querySelector('.allcat input');
+ let brand='',brands=null,products=[],act=-1;
+ function choose(p){hid.value=p.label;flow.hidden=true;
+  const meta=[p.category,p.country&&p.country!=='Unknown'?(p.country==='Egypt'?'مصر':p.country):'',p.tier?`<span class="pill t-${p.tierKey||''}">${esc(p.tier)}</span>`:'',p.cls].filter(Boolean).join(' · ');
+  sel.innerHTML=`<div class="info"><div class="ok">ده المنتج اللي اخترتيه، اتأكدي إنه هو</div><div class="meta" dir="ltr" style="text-align:left">${esc(p.brand)}</div><div class="nm">${esc(p.name)}</div><div class="meta">${meta}</div></div><button type="button">غيّري</button>`;
+  sel.hidden=false;
+  sel.querySelector('button').onclick=()=>{hid.value='';sel.hidden=true;flow.hidden=false;if(brand)loadProducts();else{bq.value='';bq.focus();renderBrands();}};}
+ async function ensureBrands(){if(brands===null)brands=await get('/skincare/api/brands?all=1&step='+step);return brands;}
+ async function renderBrands(){
+  const all=await ensureBrands();const q=bq.value;
+  const list=all.map(b=>({b,r:rank(b.brand,q)})).filter(x=>x.r>=0).sort((x,y)=>x.r-y.r||y.b.count-x.b.count||x.b.brand.localeCompare(y.b.brand)).slice(0,60).map(x=>x.b);
+  blist.innerHTML=list.length?'':'<div class="hint">مفيش براند بالاسم ده في الفئة دي، جرّبي اسم تاني.</div>';blist.hidden=false;act=list.length?0:-1;
+  list.forEach((b,i)=>{const x=document.createElement('button');x.type='button';x.className='bitem'+(i===0?' act':'');
+   x.innerHTML=`<span dir="ltr">${esc(b.brand)}</span><small>${b.count}</small>`;
+   x.onclick=()=>pickBrand(b.brand);blist.appendChild(x);});}
+ function pickBrand(b){brand=b;blist.hidden=true;loadProducts();}
+ async function loadProducts(){
+  bn.textContent=brand;prodbox.hidden=false;bq.parentElement.hidden=true;plist.innerHTML='<div class="hint">بنحمّل المنتجات...</div>';
+  products=await get('/skincare/api/brand_products?step='+step+'&brand='+encodeURIComponent(brand)+(allcat.checked?'&all=1':''));
+  renderProducts();}
+ function renderProducts(){
+  const toks=norm(pq.value).split(' ').filter(Boolean);
+  const list=products.filter(p=>toks.every(t=>norm(p.name).includes(t)));
+  plist.innerHTML=list.length?'':'<div class="hint">مفيش منتجات بالاسم ده للبراند ده في الفئة دي. جرّبي تعلّمي "اعرضي كل فئات منتجات البراند".</div>';
+  list.forEach(p=>{const row=document.createElement('div');row.className='prodrow';const b=document.createElement('button');b.type='button';b.className='rcard';
+   b.innerHTML=`<div class="info"><div class="nm">${esc(p.name)}</div><div class="meta" style="direction:rtl;text-align:right">${esc(p.category)}${p.tier?' · '+esc(p.tier):''}${p.country==='Egypt'?' · مصر':''}${p.otherCategory?' · فئة تانية غير الخطوة دي':''}</div></div>`;
+   b.onclick=()=>choose(p);row.appendChild(b);plist.appendChild(row);});
+  }
+ box.querySelector('.chg').onclick=()=>{brand='';prodbox.hidden=true;pq.value='';bq.parentElement.hidden=false;bq.value='';bq.focus();renderBrands();};
+ bq.addEventListener('focus',renderBrands);
+ bq.addEventListener('input',renderBrands);
+ bq.addEventListener('keydown',e=>{
+  const items=[...blist.querySelectorAll('.bitem')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;items[act]?.classList.remove('act');act=(act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items[act].classList.add('act');items[act].scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();if(items[act])items[act].click();}
+  else if(e.key==='Escape'){blist.hidden=true;}});
+ pq.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
+ pq.addEventListener('input',renderProducts);
+ allcat.addEventListener('change',loadProducts);
+ document.addEventListener('click',e=>{if(!box.contains(e.target))blist.hidden=true;});
+ if(hid.value){const [b,...n]=hid.value.split(' — ');brand=b;choose(SAVED[step]||{label:hid.value,brand:b,name:n.join(' — '),category:'',country:'',tier:'',cls:'',cat:''});}
+});
+</script>{% endblock %}

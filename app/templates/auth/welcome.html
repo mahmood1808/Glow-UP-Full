@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}GlowUp · ابدأ نسختك الأحسن{% endblock %}
+{% block body %}
+<main class="welcome">
+  <div class="inner">
+    {% include "partials/orb.html" %}
+    <h1>GlowUp</h1>
+    <p>منصة واحدة تتابع بيها أكلك وتمرينك، بشرتك، فلوسك وعاداتك اليومية، وتشوف تقدمك بأرقامك أنت.</p>
+    <div class="mosaic" data-mosaic>
+      {% for m in registry.sections %}{% set ph = photo(m.key) %}
+      <figure class="t-{{ m.tint }}" style="--i:{{ loop.index0 }}">{% if ph %}<img src="{{ ph.src }}"{% if ph.srcset %} srcset="{{ ph.srcset }}" sizes="(max-width:560px) 45vw, 200px"{% endif %} alt="">{% endif %}<figcaption>{{ m.title }}</figcaption></figure>
+      {% endfor %}
+    </div>
+    <a class="btn" href="{{ url_for('auth.register') }}">ابدأ دلوقتي</a>
+    <p class="sub">عندك حساب؟ <a href="{{ url_for('auth.login') }}">سجل دخول</a></p>
+  </div>
+</main>
+{% endblock %}

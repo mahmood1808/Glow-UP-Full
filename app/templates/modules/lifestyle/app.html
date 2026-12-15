@@ -1,0 +1,11 @@
+{% extends "section.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modules/lifestyle.css', v=app_version) }}">{% endblock %}
+{% block section_content %}
+{% include "partials/art.html" %}
+<div class="mod mod-lifestyle" id="ls-app" data-uid="{{ g.user.id }}" data-name="{{ g.user.display_name }}">
+  <div id="view" tabindex="-1"><div class="loading"><span class="spinner"></span>بنحمّل…</div></div>
+  <div class="between mt"><div class="modelstate" id="modelState" aria-live="polite" style="margin-top:0"></div><a class="btn soft small" href="{{ url_for('lifestyle.setup') }}">إعدادات العادات</a></div>
+</div>
+<noscript><p class="note">الصفحة دي محتاجة JavaScript يكون شغّال.</p></noscript>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/modules/lifestyle.js', v=app_version) }}"></script>{% endblock %}

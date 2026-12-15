@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, csrf %}
+{% block title %}الإشعارات والخطوات · GlowUp{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>الإشعارات والخطوات</h1><p>{{ "إعدادات التطبيق على موبايلك" if app_mode else "الإعدادات دي بتشتغل في تطبيق الموبايل" }}</p></div><a class="btn soft" href="{{ url_for('account.settings') }}">{{ icon('gear') }}الإعدادات</a></div>
+
+<form method="post" class="stack" id="phone-form">
+  {{ csrf() }}
+  {% if app_mode %}
+  <section class="panel">
+    <h2>{{ icon('steps') }}عد الخطوات من الموبايل</h2>
+    <p class="muted">حساس الموبايل بيعد خطواتك وهو في جيبك، وبتظهر في التغذية واللياقة وفي العادات من غير ما تكتبها. بيظهر إشعار صغير ثابت فيه خطوات النهارده طول ما العد شغال.</p>
+    <label class="switch"><input type="checkbox" name="phone_steps" value="1" {{ 'checked' if steps_on }} data-native="steps"><span class="knob"></span><span>عد الخطوات تلقائيًا</span></label>
+    <p class="muted small" id="steps-native-status" role="status"></p>
+    <button type="button" class="soft small" id="steps-permission" hidden>اسمح للتطبيق يقرا النشاط البدني</button>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <h2>{{ icon('bell') }}الإشعارات الذكية</h2>
+    <p class="muted">بتوصلك بس لما يكون فيه حاجة ناقصة فعلًا أو إنجاز يستاهل، في الوقت المناسب من اليوم، ومرة واحدة لكل موضوع في اليوم.</p>
+    <label class="switch"><input type="checkbox" name="on" value="1" {{ 'checked' if s.on }}><span class="knob"></span><span>شغّل الإشعارات</span></label>
+    <div class="cat-list">
+      {% for key, (label, desc) in cats.items() %}
+      <label class="switch row-switch"><input type="checkbox" name="cat_{{ key }}" value="1" {{ 'checked' if s.cats.get(key, True) }}><span class="knob"></span><span><b>{{ label }}</b><small>{{ desc }}</small></span></label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>{{ icon('moon') }}الهدوء</h2>
+    <div class="grid">
+      <label>مفيش إشعارات من<input type="time" name="quiet_from" value="{{ s.quiet_from }}"></label>
+      <label>لحد<input type="time" name="quiet_to" value="{{ s.quiet_to }}"></label>
+      <label>أقصى عدد في اليوم<input type="number" name="max_per_day" min="1" max="15" value="{{ s.max_per_day }}"></label>
+      <label>أقل وقت بين إشعارين (دقيقة)<input type="number" name="gap_minutes" min="30" max="240" step="15" value="{{ s.gap_minutes }}"></label>
+    </div>
+    <p class="muted small">تذكير النوم بس هو اللي ممكن يوصل في وقت الهدوء، عشان ده ميعاده.</p>
+  </section>
+
+  <div class="actions"><button>احفظ</button>{% if app_mode %}<button type="button" class="soft" id="test-notify">جرّب إشعار دلوقتي</button>{% endif %}</div>
+</form>
+
+<section class="panel">
+  <h2>لو بعتنالك دلوقتي هنقول إيه؟</h2>
+  {% if preview %}<ul class="list notify-preview">{% for p in preview %}<li><span class="grow"><b>{{ p.title }}</b><small>{{ p.body }}</small></span><span class="chip">{{ p.cat }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">مفيش حاجة ناقصة دلوقتي، فمفيش إشعار.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const A = window.AndroidApp;
+  if (!A) return;
+  const box = document.querySelector('[data-native="steps"]'), status = document.getElementById("steps-native-status"),
+        allow = document.getElementById("steps-permission");
+  const msg = { ok: "العد شغال.", off: "العد متوقف.", nosensor: "الموبايل ده مفيهوش حساس خطوات، فسجّلها بإيدك.",
+                permission: "محتاج تسمح للتطبيق يقرا النشاط البدني." };
+  const show = () => { if (!status) return; const s = A.stepStatus(); status.textContent = msg[s] || ""; if (allow) allow.hidden = s !== "permission"; };
+  if (box) box.addEventListener("change", () => { A.setStepCounter(box.checked); setTimeout(show, 400); });
+  if (allow) allow.onclick = () => A.askSteps();
+  window.addEventListener("focus", show); document.addEventListener("steps-changed", show); show();
+  const t = document.getElementById("test-notify");
+  if (t) t.onclick = () => { if (A.askNotifications) A.askNotifications(); A.testNotification(); };
+})();
+</script>
+{% endblock %}

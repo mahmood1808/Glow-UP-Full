@@ -1,0 +1,29 @@
+{% extends "setup_frame.html" %}{% from "modules/skincare/_ui.html" import stepper %}{% from "partials/ui.html" import icon, csrf %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modules/skincare.css', v=app_version) }}"></div>{% endblock %}
+{% block setup %}<div class="mod mod-skincare t-skincare">
+<h1>عرّفينا ببشرتك</h1><p class="sub">كل ما بياناتك أدق، الترشيحات بتبقى أنسب ليكي.</p>
+{% if not session.get('onboarding') %}{{ stepper(1) }}{% endif %}
+{% if err %}<div class="err">{{ err }}</div>{% endif %}
+<form method="post">{{ csrf() }}
+<div class="card"><h2 style="margin-top:0">إنت ولد ولا بنت؟</h2><p class="hint" style="margin:-6px 0 12px">بنستخدمها عشان نحدد خطوات الروتين (زي مزيل المكياج) وصياغة الكلام.</p><div class="opts" id="gopts">
+<label><input type="radio" name="gender" value="f" required {{ 'checked' if p.get('gender', default_gender)=='f' }}>بنت</label>
+<label><input type="radio" name="gender" value="m" {{ 'checked' if p.get('gender', default_gender)=='m' }}>ولد</label></div></div>
+<div class="card"><div class="row sb"><h2 style="margin:0">نوع بشرتك</h2><a class="btn ghost" style="padding:6px 16px;font-size:13.5px" href="{{ url_for('skincare.skin_quiz') }}">مش عارفة؟ اعملي اختبار سريع</a></div>
+<div class="opts" style="margin-top:14px">
+{% for s in skin_types %}<label><input type="radio" name="skin_type" value="{{ s }}" required {{ 'checked' if p.get('skin_type')==s }}>{{ SKIN_AR[s] }}</label>{% endfor %}</div>
+<h2 style="margin-top:22px">هل بشرتك حساسة؟</h2><div class="opts">
+<label><input type="radio" name="sensitive" value="no" {{ 'checked' if not p.get('sensitive') }}>مش حساسة</label>
+<label><input type="radio" name="sensitive" value="yes" id="sens" {{ 'checked' if p.get('sensitive') }}>حساسة</label></div></div>
+<div class="card"><h2>بتعاني من إيه؟</h2><p class="hint" style="margin:-6px 0 12px">اختاري اللي ينطبق عليكي (واحدة أو أكتر).</p><div class="opts">
+{% for c in concerns %}<label><input type="checkbox" name="concerns" value="{{ c }}" {{ 'checked' if c in p.get('concerns',[]) }}>{{ CONCERN_AR[c] }}</label>{% endfor %}</div></div>
+<div class="card"><h2>تفضيلات المنتجات</h2>
+<h3 style="margin-top:6px">بلد المنتجات <span class="hint" style="font-weight:500">· سيبيها فاضية لو أي بلد</span></h3><div class="opts">
+{% for m in markets %}<label><input type="checkbox" name="markets" value="{{ m }}" {{ 'checked' if m in p.get('markets',[]) }}>{{ MARKET_AR[m] }}</label>{% endfor %}</div>
+<p class="hint" style="margin:8px 0 0">في الداتا حوالي 750 منتج مصري. ملاءمتهم متقدّرة من نوع البشرة ووصف المنتج واسمه (مفيش لهم قايمة مكوّنات حقيقية).</p>
+<h3 style="margin-top:20px">الميزانية <span class="hint" style="font-weight:500">· سيبيها فاضية لو أي ميزانية</span></h3><div class="opts">
+{% for k,desc in tiers.items() %}<label><input type="checkbox" name="budgets" value="{{ k }}" {{ 'checked' if k in p.get('budgets',[]) }}>{{ TIER_AR[k] }} <span class="hint">· {{ desc }}</span></label>{% endfor %}</div>
+<p class="hint" style="margin:8px 0 0">التقسيم تقديري حسب نوع البراند مش أسعار حقيقية. الميزانية بتأثر على الترشيحات الجديدة بس، وتقدري تدخلي أي منتج عندك حتى لو أغلى منها.</p>
+<div class="opts" style="margin-top:18px"><label><input type="checkbox" id="wm" name="wears_makeup" {{ 'checked' if p.get('wears_makeup', True) }}>بحط مكياج / واقي شمس (أضيف مزيل مكياج)</label></div></div>
+<div class="actions"><button>{{ "احفظ وكمّل" if session.get("onboarding") else "التالي: منتجاتي ←" }}</button></div></form>
+<script>document.querySelectorAll('input[name=gender]').forEach(r=>r.addEventListener('change',()=>{const w=document.getElementById('wm');if(w)w.checked=(r.value==='f');}));</script>
+</div>{% endblock %}

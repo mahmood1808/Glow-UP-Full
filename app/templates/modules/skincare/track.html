@@ -1,0 +1,32 @@
+{% extends "modules/skincare/_layout.html" %}{% from "partials/ui.html" import icon, csrf %}{% block sk %}
+<h1>متابعتي</h1><p class="sub">اليوم {{ st.days_since_start }} من روتينك · بدأتي في {{ date_ar(start, True) }}</p>
+
+<div class="card"><h2>{{ 'النهارده' if sel==today else day_name(sel) ~ ' ' ~ date_ar(sel) }}</h2>
+<div class="strip">{% for g in st.grid|reverse %}<a class="day {{ 'sel' if g.day==sel }} {{ '' if g.active else 'off' }}" href="{{ url_for('skincare.track', day=g.day.isoformat()) }}">
+<div class="dot" style="--p:{{ g.pct }}"><span>{{ g.day.day }}</span></div>{{ day_name(g.day) }}</a>{% endfor %}</div>
+<p class="hint" style="margin:0 0 12px">دوسي على أي يوم عشان تعدّلي عليه. الدايرة بتبيّن نسبة اللي عملتيه فيه.</p>
+{% if missing %}<p class="hint" style="margin:0 0 12px">{{ icon('info') }} فيه <b>{{ missing }}</b> منتج مرشّح لسه مش عندك، ومش محسوب في النسبة. <a href="{{ url_for('skincare.routine') }}">علّمي عليه من روتيني</a> أول ما تجيبيه.</p>{% endif %}
+<div class="cols">
+{% for pn in panels %}<div style="background:var(--bg);border-radius:20px;padding:16px"><h2>{% if pn.period=='AM' %}{{ icon('sun') }}{% else %}{{ icon('moon') }}{% endif %} {{ pn.title }}</h2>
+<div class="meter"><div class="bar"><i style="width:{{ pn.pct }}%"></i></div><b><bdi>{{ pn.pct }}%</bdi></b></div>
+{% if not pn.steps %}<p class="hint">مفيش منتجات مؤكَّدة في الفترة دي. علّمي على المنتجات اللي عندك من صفحة <a href="{{ url_for('skincare.routine') }}">روتيني</a>.</p>{% endif %}
+{% for s in pn.steps %}<form method="post" action="{{ url_for('skincare.toggle_step') }}">{{ csrf() }}<input type="hidden" name="day" value="{{ sel.isoformat() }}"><input type="hidden" name="period" value="{{ pn.period }}"><input type="hidden" name="step" value="{{ s.step_key }}">
+<button class="tick {{ 'on' if s.done }}"><span class="box">{% if s.done %}{{ icon('tick') }}{% endif %}</span><span>{{ s.label }}<small><bdi>{{ s.product.name }}</bdi></small></span></button></form>{% endfor %}</div>{% endfor %}</div>
+<h2 style="margin-top:22px">بشرتك عاملة إيه {{ 'النهارده' if sel==today else 'في اليوم ده' }}؟</h2>
+<div class="faces">{% for r,e in [(1,'M8.5 16.5c1.8-1.6 5.2-1.6 7 0'),(2,'M9 16c1.5-.9 4.5-.9 6 0'),(3,'M9 15.5h6'),(4,'M9 15c1.5 1 4.5 1 6 0'),(5,'M8.5 14.5c1.8 2 5.2 2 7 0')] %}<form method="post" action="{{ url_for('skincare.rating') }}">{{ csrf() }}<input type="hidden" name="day" value="{{ sel.isoformat() }}"><input type="hidden" name="rating" value="{{ r }}"><button class="{{ 'sel' if sel_rating==r }}"><svg class="face" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.4"/><path d="{{ e }}"/></svg></button></form>{% endfor %}</div></div>
+
+<div class="card"><h2>إحصائياتك</h2><div class="stats">
+<div class="stat"><b><bdi>{{ st.week_am }}%</bdi></b><span>روتين الصبح الأسبوع ده</span></div>
+<div class="stat"><b><bdi>{{ st.week_pm }}%</bdi></b><span>روتين الليل الأسبوع ده</span></div>
+<div class="stat"><b><bdi>{{ st.adh30 }}%</bdi></b><span>التزامك آخر 30 يوم</span></div>
+<div class="stat"><b>{{ st.streak }}</b><span>أيام متتالية بنسبة <bdi>80%</bdi> أو أكتر</span></div></div>
+<p class="hint" style="margin-top:12px">من أول ما بدأتي: الصبح <bdi>{{ st.all_am }}%</bdi> · الليل <bdi>{{ st.all_pm }}%</bdi> · أطول سلسلة متتالية <bdi>{{ st.best_streak }}</bdi> يوم.</p>
+{% if st.rating_weeks|selectattr('avg')|list %}<h2 style="margin-top:18px">تقييم بشرتك بالأسبوع</h2>
+{% for w in st.rating_weeks %}<div class="meter"><span class="hint" style="width:150px">{{ date_ar(w.start) }} - {{ date_ar(w.end) }}</span><div class="bar"><i style="width:{{ (w.avg or 0)*20 }}%"></i></div><b>{{ w.avg if w.avg else '–' }}</b></div>{% endfor %}{% endif %}</div>
+
+<div class="card"><h2>إمتى ممكن تلاحظي فرق؟</h2>
+{% if not preds %}<p class="hint">اختاري مشكلة واحدة على الأقل في بياناتك عشان نقدّرلك.</p>{% endif %}
+{% for p in preds %}<div class="pred"><span class="n">{{ p.name }}</span> <span class="hint">· عادةً {{ p.min_weeks }}–{{ p.max_weeks }} أسابيع التزام</span>
+<div class="meter" style="margin:4px 0"><div class="bar"><i style="width:{{ p.progress_pct }}%"></i></div></div><div class="m">{{ p.message|safe }}</div></div>{% endfor %}
+<p class="hint">دي تقديرات عامة (مش من بيانات المنتجات) على حسب التزامك بالروتين. النتيجة بتختلف من شخص لشخص ومش نصيحة طبية.</p></div>
+{% endblock %}

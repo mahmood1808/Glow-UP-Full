@@ -1,0 +1,28 @@
+{% extends "setup_frame.html" %}
+{% from "partials/ui.html" import icon, csrf %}
+{% block setup %}
+<div class="mod t-lifestyle">
+<h1 class="mb0">يومك شكله إيه؟</h1>
+<p class="muted mb">كام سؤال سريع عشان نجهز متابعة النوم والعادات والمهام. 5 عادات أساسية (النوم، النوم بدري، الرياضة، المشي، الكافيين) بتتحسب لوحدها من تسجيلك اليومي.</p>
+{% if error %}<p class="note error">{{ icon('alert') }}<span>{{ error }}</span></p>{% endif %}
+<form method="post" class="stack">
+  {{ csrf() }}
+  <section class="panel">
+    <h2>إنت صباحي ولا ليلي؟</h2>
+    <div class="options">
+      {% for k, label in chronotypes.items() %}<label class="option t-lifestyle"><input type="radio" name="chronotype" value="{{ k }}" required {{ 'checked' if prof and prof.chronotype == k }}><span><b>{{ label }}</b></span><i class="tick">{{ icon('tick') }}</i></label>{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <label>بتشتغل إيه؟ <small class="muted">(اختياري)</small><input name="occupation" maxlength="60" placeholder="طالب، مهندس، شغل حر…" value="{{ prof.occupation or '' if prof }}"></label>
+  </section>
+  <section class="panel">
+    <h2>عادات عايز تبنيها</h2>
+    <p class="muted mb">اختار اللي يناسبك، وتقدر تضيف وتمسح بعدين.</p>
+    <div class="chips">{% for h in starters %}<label class="chip"><input type="checkbox" name="habits" value="{{ h }}" {{ 'checked' if h in have }}>{{ icon('check') }}<span>{{ h }}</span></label>{% endfor %}</div>
+    <label class="mt">عادة تانية<input name="custom_habit" maxlength="80" placeholder="مثال: أصلّي الفجر في ميعاده"></label>
+  </section>
+  <div class="actions"><button class="tint">{{ 'احفظ وكمّل' if session.get('onboarding') else 'احفظ' }}</button></div>
+</form>
+</div>
+{% endblock %}

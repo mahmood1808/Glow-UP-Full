@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, csrf %}
+{% block title %}الرئيسية · GlowUp{% endblock %}
+{% block page_class %}dash{% endblock %}
+{% set MOD_ART = {'nutrition': 'apple', 'health': 'heart', 'skincare': 'bottle', 'finance': 'wallet', 'lifestyle': 'task', 'core': 'check'} %}
+{% macro art(name, cls="") %}<svg class="art {{ cls }}" aria-hidden="true"><use href="#a-{{ name }}"/></svg>{% endmacro %}
+{% macro ring(pct, size=150, stroke=14) %}{% set r = (size - stroke) / 2 %}{% set c = 2 * 3.14159 * r %}
+<svg class="ring" viewBox="0 0 {{ size }} {{ size }}" width="{{ size }}" height="{{ size }}" aria-hidden="true">
+  <circle cx="{{ size / 2 }}" cy="{{ size / 2 }}" r="{{ r }}" class="ring-track" stroke-width="{{ stroke }}"/>
+  <circle cx="{{ size / 2 }}" cy="{{ size / 2 }}" r="{{ r }}" class="ring-val" stroke-width="{{ stroke }}" stroke-dasharray="{{ c }}" style="--c:{{ c }};--off:{{ c * (1 - (pct or 0) / 100) }}"/>
+</svg>{% endmacro %}
+
+{% block content %}
+{% include "partials/art.html" %}
+<header class="dash-top">
+  <div>
+    <p class="muted">{{ today }}</p>
+    <h1>{{ greeting }}، {{ g.user.display_name }}</h1>
+  </div>
+  <details class="usermenu">
+    <summary aria-label="حسابي"><span class="avatar">{{ g.user.display_name[:1] }}</span><span class="who">{{ g.user.display_name }}</span>{{ icon('next', 'chev') }}</summary>
+    <div class="menu">
+      <a href="{{ url_for('account.profile') }}">{{ icon('user') }}ملفي</a>
+      <a href="{{ url_for('account.settings') }}">{{ icon('gear') }}الإعدادات</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" data-confirm="عايز تخرج من حسابك؟">{{ csrf() }}<button>{{ icon('logout') }}خروج</button></form>
+    </div>
+  </details>
+</header>
+
+{% if pending %}
+<div class="setup-strip">
+  {% for m in pending %}<a class="t-{{ m.tint }}" href="{{ url_for(m.setup_endpoint) }}"><span>كمّل إعداد <b>{{ m.title }}</b> عشان يظهر هنا</span>{{ icon('next') }}</a>{% endfor %}
+</div>
+{% endif %}
+
+<div class="bento{{ ' single' if single }}">
+  {# ---------------- hero ---------------- #}
+  {% set few = actions|length <= 2 %}
+  <section class="card hero t-{{ hero.section }}{{ ' span12' if few }}" data-hero>
+    <div class="hero-copy">
+      <h2>{{ hero.title }}</h2>
+      <p class="hero-sub" aria-live="polite">{{ hero.slides[0].caption if hero.slides else '' }}</p>
+      {% if hero.overall is not none %}
+      <div class="hero-meter"><span>تقدمك النهارده</span><div class="meterbar"><i style="width:{{ hero.overall }}%"></i></div><b data-count="{{ hero.overall }}" data-suffix="%">{{ hero.overall }}%</b></div>
+      {% endif %}
+      {% if few and actions %}<div class="hero-actions">{% for a in actions %}<a class="btn {{ 'tint' if loop.first else 'soft' }}" href="{{ a.url }}">{{ icon(a.icon) }}{{ a.label }}</a>{% endfor %}</div>{% endif %}
+      {% if hero.slides|length > 1 %}
+      <div class="hero-dots" role="tablist" aria-label="الأقسام">{% for sl in hero.slides %}<button type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-label="{{ sl.title }}" data-go="{{ loop.index0 }}"><i></i></button>{% endfor %}</div>
+      {% endif %}
+    </div>
+    <div class="hero-media">
+      {% for sl in hero.slides %}
+      <a class="slide{{ ' on' if loop.first }}" href="{{ sl.url }}" data-tint="{{ sl.tint }}" data-caption="{{ sl.caption }}" {{ 'tabindex=-1 aria-hidden=true' if not loop.first }}>
+        {% if sl.photo %}<img src="{{ sl.photo.src }}"{% if sl.photo.srcset %} srcset="{{ sl.photo.srcset }}" sizes="(max-width:560px) 100vw, 40vw"{% endif %} alt="" {{ 'loading=lazy' if not loop.first }} decoding="async">
+        {% else %}<span class="hero-art"><span class="blob"></span>{{ art(sl.arts[0], 'big') }}{{ art(sl.arts[1], 'mid') }}{{ art(sl.arts[2], 'small') }}</span>{% endif %}
+        <span class="slide-tag">{{ sl.title }}{{ icon('next') }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ---------------- quick actions (max 4) ---------------- #}
+  {% if not few %}
+  <section class="card quick-card">
+    <h2>إجراءات سريعة</h2>
+    {% if actions %}
+    <div class="quick">{% for a in actions %}<a class="t-{{ a.tint }}" href="{{ a.url }}"><span class="qi">{{ icon(a.icon) }}</span>{{ a.label }}</a>{% endfor %}</div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {# ---------------- today widgets from the enabled sections ---------------- #}
+  {% set n = widgets|length %}{% set rem = n % 3 %}
+  {% for w in widgets %}
+  {% set span = (' span6' if rem == 2 else ' span12') if rem and loop.index > n - rem else '' %}
+  {% if w.kind == 'ring' and not w.small %}
+  <section class="card w-ring t-{{ w.tint }}{{ span }}">
+    <header><h2>{{ art(w.art, 'hd') }}{{ w.title }}</h2><a href="{{ w.link }}">التفاصيل</a></header>
+    <div class="ring-row">
+      <div class="ring-box">{{ ring(w.pct, 156, 14) }}<div class="ring-center"><b data-count="{{ w.value }}">{{ w.value|num }}</b><span>{{ w.center }}</span><small>{{ w.caption }}</small></div></div>
+      <ul class="parts">{% for p in w.parts %}<li><i style="background:{{ p.color }}"></i><span>{{ p.label }}</span><b>{{ p.value|num }}<small>{{ p.unit }}</small></b></li>{% endfor %}</ul>
+    </div>
+    <div class="pct-line"><div class="meterbar"><i style="width:{{ w.pct }}%"></i></div><b>{{ w.pct }}%</b></div>
+    {% if w.empty %}<p class="hint">{{ w.empty }}</p>{% endif %}
+  </section>
+  {% elif w.kind == 'ring' %}
+  <section class="card w-steps t-{{ w.tint }}{{ span }}">
+    <header><h2>{{ art(w.art, 'hd') }}{{ w.title }}</h2></header>
+    <a class="ring-box sm" href="{{ w.link }}">{{ ring(w.pct, 136, 12) }}<div class="ring-center"><b data-count="{{ w.value }}">{{ w.value|num }}</b><span>{{ w.center }}</span></div></a>
+    <p class="badge {{ w.badge.tone }}">{{ w.badge.text }}</p>
+    <small class="muted">{{ w.caption }}</small>
+  </section>
+  {% elif w.kind == 'trend' %}
+  <section class="card w-trend t-{{ w.tint }}{{ span }}">
+    <header><h2>{{ art(w.art, 'hd') }}{{ w.title }}</h2>{% if w.current %}<span class="chip-now">{{ w.current }}</span>{% endif %}</header>
+    {% if w['values'] %}
+    <div class="chart-box sm"><canvas data-trend='{{ {"labels": w.labels, "values": w["values"], "unit": w.unit, "goal": w.goal}|tojson }}' role="img" aria-label="{{ w.title }}"></canvas></div>
+    {% if w.delta is not none %}<p class="trend-note">{{ 'نزلت' if w.delta < 0 else 'زادت' if w.delta > 0 else 'ثابت' }} {% if w.delta %}{{ w.delta|abs }} كجم{% endif %} في آخر {{ w['values']|length }} قياسات</p>{% endif %}
+    {% else %}<div class="empty-mini">{{ art(w.art) }}<p>{{ w.empty }}</p><a href="{{ w.link }}">سجّل دلوقتي</a></div>{% endif %}
+  </section>
+  {% elif w.kind == 'routine' %}
+  <section class="card w-routine t-{{ w.tint }}{{ span }}">
+    <header><h2>{{ art(w.art, 'hd') }}{{ w.title }}</h2><a href="{{ w.link }}">افتح الروتين</a></header>
+    <div class="periods">
+      {% for p in w.periods %}
+      <div class="period">
+        <div class="ph">{{ art(p.art, 'pa') }}<b>{{ p.name }}</b><span>{{ p.done }} / {{ p.total }}</span></div>
+        <div class="meterbar"><i style="width:{{ (100 * p.done / p.total) if p.total else 0 }}%"></i></div>
+        <ul>{% for s in p.steps[:4] %}<li class="{{ 'done' if s.done }}"><i></i>{{ s.name }}</li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% elif w.kind == 'money' %}
+  <section class="card w-money t-{{ w.tint }}{{ span }}">
+    <header><h2>{{ art(w.art, 'hd') }}{{ w.title }}</h2><a href="{{ w.link }}">التفاصيل</a></header>
+    <div class="money-row">
+      <div class="ring-box sm">{{ ring(w.pct, 136, 12) }}<div class="ring-center"><b data-count="{{ w.pct }}" data-suffix="%">{{ w.pct }}%</b><span>من الميزانية</span></div></div>
+      <dl>
+        <div><dt>صرفت</dt><dd>{{ w.spent|num }} <small>ج.م</small></dd></div>
+        <div><dt>{{ 'فاضل' if w.left >= 0 else 'زيادة عن الميزانية' }}</dt><dd class="{{ 'neg' if w.left < 0 }}">{{ w.left|abs|num }} <small>ج.م</small></dd></div>
+        <div><dt>دخل الشهر</dt><dd>{{ w.income|num }} <small>ج.م</small></dd></div>
+      </dl>
+    </div>
+    {% if w.cats %}<ul class="cats">{% for c in w.cats %}<li><span>{{ c.label }}</span><div class="meterbar"><i style="width:{{ c.pct }}%"></i></div><b>{{ c.value|num }}</b></li>{% endfor %}</ul>
+    {% else %}<p class="hint">سجّل مصروفاتك وهتشوف بتروح فين.</p>{% endif %}
+  </section>
+  {% elif w.kind == 'health' %}
+  <section class="card w-health{{ span }}">
+    <header><h2>{{ art(w.art, 'hd') }}{{ w.title }}</h2><a href="{{ w.link }}">افتح</a></header>
+    <ul class="levels">{% for r in w.rows %}<li><span>خطر {{ r.label }}</span><b class="lv {{ r.level }}">{{ r.text }}</b></li>{% endfor %}</ul>
+    <small class="muted">تقديرات للتوعية، مش تشخيص.</small>
+  </section>
+  {% endif %}
+  {% endfor %}
+
+  {# ---------------- daily habits: every tile does something ---------------- #}
+  {% if habits %}
+  <section class="card w-habits{{ ' span12' if not plan }}">
+    <header><h2>عاداتك النهارده</h2><a href="{{ url_for('lifestyle.home') ~ '#habits' if habits_from == 'lifestyle' else url_for('nutrition.today') }}">كل العادات</a></header>
+    <div class="tiles">
+      {% for h in habits[:8] %}
+      {% if h.kind == 'toggle' %}
+      <button type="button" class="tile {{ h.state }}" data-habit="{{ h.id }}" data-date="{{ h.date }}" aria-pressed="{{ 'true' if h.done else 'false' }}">
+      {% elif h.kind == 'counter' %}
+      <button type="button" class="tile counter {{ h.state }}" data-water="{{ h.value }}" data-goal="{{ h.goal }}" title="{{ h.hint }}">
+      {% else %}
+      <a class="tile {{ h.state }}" href="{{ h.url }}"{% if h.hint %} title="{{ h.hint }}"{% endif %}>
+      {% endif %}
+        <span class="tile-art">{{ art(h.art) }}{% if h.kind == 'counter' %}<i class="fill" style="--p:{{ [h.value / h.goal * 100, 100]|min }}%"></i>{% endif %}</span>
+        <span class="tl">{{ h.label }}</span>
+        <small class="ts">{{ h.sub }}</small>
+        <i class="st" aria-hidden="true">{{ icon('tick') }}</i>
+      {{ '</a>'|safe if h.kind == 'link' else '</button>'|safe }}
+      {% endfor %}
+    </div>
+    <p class="hint">{% if habits_from == 'lifestyle' %}المية بتزيد كوباية مع كل ضغطة (كليك يمين أو ضغطة طويلة بتنقص)، وعاداتك اليدوية بتتعلّم بضغطة. الباقي بيتحسب لوحده من تسجيل نومك ويومك.{% else %}بتتحسب من تسجيلاتك في قسم التغذية واللياقة. دوس على أي واحدة عشان تسجلها.{% endif %}</p>
+  </section>
+  {% endif %}
+
+  {# ---------------- today's plan ---------------- #}
+  {% if plan %}
+  {% set done_n = plan|selectattr('done')|list|length %}
+  <section class="card w-plan{{ ' span12' if not habits }}">
+    <header><h2>خطة النهارده</h2></header>
+    <div class="plan-row">
+      <ul class="checklist">
+        {% for p in plan %}
+        <li class="{{ 'done' if p.done }} t-{{ p.tint }}">
+          {% if p.task and not p.done %}<button type="button" class="cbox" data-task="{{ p.task }}" aria-label="علّم إنها خلصت: {{ p.text }}"></button>
+          {% else %}<span class="cbox">{% if p.done %}{{ icon('tick') }}{% endif %}</span>{% endif %}
+          <a href="{{ p.url }}">{{ p.text }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="plan-score" aria-label="خلصت {{ done_n }} من {{ plan|length }}">
+        {{ ring((100 * done_n / plan|length)|round, 96, 9) }}
+        <div class="ring-center"><b>{{ done_n }}/{{ plan|length }}</b><span>خلصت</span></div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------------- progress over time ---------------- #}
+  {% if metrics %}
+  <section class="card w-chart t-{{ metrics[0].tint }}">
+    <header>
+      <h2>تقدمك مع الوقت</h2>
+      <div class="seg" role="tablist" aria-label="الفترة">{% for k, v in (('week', 'الأسبوع'), ('month', 'الشهر'), ('quarter', '3 شهور')) %}<label><input type="radio" name="range" value="{{ k }}" {{ 'checked' if loop.first }}><span>{{ v }}</span></label>{% endfor %}</div>
+    </header>
+    {% if metrics|length > 1 %}<div class="metric-tabs" role="tablist" aria-label="المؤشر">{% for m in metrics %}<button type="button" role="tab" class="t-{{ m.tint }}" data-metric="{{ m.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ m.label }}</button>{% endfor %}</div>{% endif %}
+    <div class="chart-box big"><canvas id="progressChart" data-metric="{{ metrics[0].id }}" role="img" aria-label="تقدمك مع الوقت"></canvas><p class="chart-empty" hidden>مفيش تسجيلات في الفترة دي لسه.</p></div>
+  </section>
+  {% endif %}
+
+  {# ---------------- recent activity ---------------- #}
+  <section class="card w-activity{{ ' alone' if not metrics }}">
+    <header><h2>آخر نشاط</h2></header>
+    {% if activity %}
+    <ul class="feed">{% for a in activity %}{% set sec = registry.section_of(a.module) %}
+      <li><span class="thumb {{ 't-' ~ sec.tint if sec }}">{{ art(MOD_ART.get(a.module, 'check')) }}</span>
+        <p>{% if a.link %}<a href="{{ a.link }}">{{ a.text }}</a>{% else %}{{ a.text }}{% endif %}</p><small>{{ a.created_at|since }}</small></li>
+    {% endfor %}</ul>
+    {% else %}<div class="empty-mini">{{ art('task') }}<p>أي حاجة تسجلها في الأقسام هتظهر هنا.</p></div>{% endif %}
+  </section>
+
+  {# ---------------- goals ---------------- #}
+  {% if goals %}
+  <section class="card w-goals">
+    <header><h2>أهدافك</h2></header>
+    <div class="goals">
+    {% for goal in goals %}
+    <a class="goalrow t-{{ goal.tint }}" href="{{ goal.link }}">
+      <span class="top"><span>{{ goal.title }}</span><b>{{ goal.pct }}%</b></span>
+      <span class="meterbar"><i style="width:{{ goal.pct }}%"></i></span>
+      <small>{{ goal.detail }}</small>
+    </a>
+    {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js', v=app_version) }}"></script>
+{% endblock %}

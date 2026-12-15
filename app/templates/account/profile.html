@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, csrf %}
+{% block title %}ملفي · GlowUp{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>ملفي</h1><p>البيانات دي مشتركة بين كل الأقسام. لما تغيرها هنا، الأقسام بتستخدم الجديد.</p></div></div>
+<form method="post" class="stack">
+  {{ csrf() }}
+  <section class="panel stack">
+    <h2>بياناتك</h2>
+    <label>اسمك<input name="display_name" required minlength="2" maxlength="60" value="{{ g.user.display_name }}"></label>
+    <div class="grid mt0">
+      <label>السن<input type="number" name="age" min="13" max="100" required value="{{ p.age or '' }}"></label>
+      <fieldset><legend>النوع</legend><div class="seg">{% for k, v in genders.items() %}<label><input type="radio" name="gender" value="{{ k }}" required {{ 'checked' if p.gender == k }}><span>{{ v }}</span></label>{% endfor %}</div></fieldset>
+      <label>الطول (سم)<input type="number" name="height_cm" min="120" max="230" step="0.5" value="{{ p.height_cm or '' }}"></label>
+      <label>الوزن (كجم)<input type="number" name="weight_kg" min="30" max="300" step="0.1" value="{{ p.weight_kg or '' }}"><small>بيتحدث تلقائي لما تسجل وزنك في قسم التغذية</small></label>
+    </div>
+    <label>مستوى النشاط<select name="activity_level"><option value="">—</option>{% for k, (t, s) in levels.items() %}<option value="{{ k }}" {{ 'selected' if p.activity_level == k }}>{{ t }}: {{ s }}</option>{% endfor %}</select></label>
+  </section>
+  <section class="panel">
+    <h2>أهدافك العامة</h2>
+    <div class="chips">{% for k, (label, ic) in goals.items() %}<label class="chip"><input type="checkbox" name="goals" value="{{ k }}" {{ 'checked' if k in chosen_goals }}>{{ icon(ic) }}<span>{{ label }}</span></label>{% endfor %}</div>
+  </section>
+  <div class="actions"><button>احفظ التغييرات</button></div>
+</form>
+{% endblock %}

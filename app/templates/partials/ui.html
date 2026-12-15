@@ -1,0 +1,6 @@
+{# Shared UI macros used by the core and all modules #}
+{% macro icon(name, cls="") %}<svg class="ic {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% macro empty(icon_name, title, text, url=None, cta=None) %}<div class="empty-state"><span class="art">{{ icon(icon_name) }}</span><h3>{{ title }}</h3>{% if text %}<p>{{ text }}</p>{% endif %}{% if url %}<a class="btn tint small" href="{{ url }}">{{ icon("plus") }}{{ cta }}</a>{% endif %}</div>{% endmacro %}
+{% macro flashes() %}{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<p class="note {{ cat if cat in ('error','success','warn') }}" role="status">{{ icon('alert' if cat == 'error' else 'check' if cat == 'success' else 'info') }}<span>{{ m }}</span></p>{% endfor %}{% endwith %}{% endmacro %}
+{% macro confirm_form(action, label, question, cls="soft", icon_name=None, extra="") %}<form method="post" action="{{ action }}" data-confirm="{{ question }}">{{ csrf() }}{{ extra }}<button class="{{ cls }}">{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}</button></form>{% endmacro %}

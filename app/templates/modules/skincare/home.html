@@ -1,0 +1,49 @@
+{% extends "modules/skincare/_layout.html" %}{% from "modules/skincare/_ui.html" import stepper %}{% from "partials/ui.html" import icon, csrf %}{% block sk %}
+{% if onboarding %}
+<div class="hero"><h1 id="hi">أهلاً بيكي</h1><p class="sub" style="margin:0">3 خطوات بسيطة ونجهّزلك روتين الصبح والليل.</p></div>
+<div class="onb">
+ <a class="{{ 'done' if onboarding.profile }}" href="{{ url_for('skincare.setup') }}"><div class="n">{% if onboarding.profile %}{{ icon('tick') }}{% else %}1{% endif %}</div><h3>بياناتك</h3><span class="hint">نوع البشرة والمشاكل والميزانية. مش عارفة نوع بشرتك؟ فيه اختبار سريع.</span></a>
+ <a class="{{ 'done' if onboarding.owned }}" href="{{ url_for('skincare.products') }}"><div class="n">{% if onboarding.owned %}{{ icon('tick') }}{% else %}2{% endif %}</div><h3>منتجاتك</h3><span class="hint">اختاري المنتجات اللي بتستخدميها وهنقولك مناسبة ولا لأ.</span></a>
+ <a class="{{ 'done' if onboarding.routine }}" href="{{ url_for('skincare.build') }}"><div class="n">{% if onboarding.routine %}{{ icon('tick') }}{% else %}3{% endif %}</div><h3>روتينك</h3><span class="hint">روتين الصبح والليل بمنتجاتك وترشيحاتنا.</span></a>
+</div>
+<div class="actions"><a class="btn" href="{{ url_for('skincare.skin_quiz') }}">اعملي اختبار نوع البشرة</a></div>
+{% else %}
+<div class="hero"><div class="row sb"><div><h1 id="hi">أهلاً بيكي</h1>
+ <p class="sub" style="margin:0">اليوم {{ st.days_since_start }} من روتينك · {{ day_name(today) }} {{ date_ar(today) }}</p></div>
+ <a class="btn" href="{{ url_for('skincare.track') }}">متابعتي بالتفصيل</a></div></div>
+
+<div class="rings">
+{% for pn in panels %}<div class="card ringcard {{ pn.period|lower }}">
+ <div class="ring" style="--p:{{ pn.pct }}"><b><bdi>{{ pn.pct }}%</bdi></b></div>
+ <div style="flex:1;min-width:0"><h2 style="margin-bottom:8px">{% if pn.period=='AM' %}{{ icon('sun') }}{% else %}{{ icon('moon') }}{% endif %} {{ pn.title }}</h2>
+ {% if not pn.steps %}<p class="hint">مفيش منتجات مؤكَّدة هنا. علّمي على اللي عندك من <a href="{{ url_for('skincare.routine') }}">روتيني</a>.</p>{% endif %}
+ {% for s in pn.steps %}<form method="post" action="{{ url_for('skincare.toggle_step') }}">{{ csrf() }}<input type="hidden" name="day" value="{{ today.isoformat() }}"><input type="hidden" name="period" value="{{ pn.period }}"><input type="hidden" name="step" value="{{ s.step_key }}"><input type="hidden" name="next" value="home">
+ <button class="tick {{ 'on' if s.done }}"><span class="box">{% if s.done %}{{ icon('tick') }}{% endif %}</span><span>{{ s.label }}<small><bdi>{{ s.product.name }}</bdi></small></span></button></form>{% endfor %}</div></div>{% endfor %}
+</div>
+{% if missing %}<div class="card soft" style="margin-top:18px">{{ icon('info') }} فيه <b>{{ missing }}</b> منتج مرشّح لسه مش عندك، ومش محسوب في النسبة. <a href="{{ url_for('skincare.routine') }}">علّمي عليه</a> أول ما تجيبيه.</div>{% endif %}
+
+<div class="cols" style="margin-top:18px">
+ <div class="card"><h2>آخر 7 أيام</h2>
+  <div class="week">{% for g in week %}<div class="c {{ 'today' if g.is_today }} {{ '' if g.active else 'off' }}"><div class="b" style="height:{{ [g.pct,5]|max }}%"></div><span>{{ g.day.day }}</span></div>{% endfor %}</div>
+  <div class="stats" style="margin-top:16px;grid-template-columns:repeat(3,1fr)">
+   <div class="stat"><b><bdi>{{ st.adh7 }}%</bdi></b><span>التزامك آخر 7 أيام</span></div>
+   <div class="stat"><b>{{ st.streak }}</b><span>أيام متتالية بنسبة <bdi>80%</bdi>+</span></div>
+   <div class="stat"><b><bdi>{{ st.adh30 }}%</bdi></b><span>آخر 30 يوم</span></div></div></div>
+ <div class="card"><h2>إمتى هتلاحظي فرق؟</h2>
+  {% if not preds %}<p class="hint">اختاري مشكلة واحدة على الأقل في <a href="{{ url_for('skincare.setup') }}">بياناتك</a>.</p>{% endif %}
+  {% for pr in preds %}<div class="pred"><span class="n">{{ pr.name }}</span> <span class="hint">· {{ pr.min_weeks }}–{{ pr.max_weeks }} أسابيع التزام</span>
+  <div class="meter" style="margin:4px 0"><div class="bar"><i style="width:{{ pr.progress_pct }}%"></i></div></div><div class="m">{{ pr.message|safe }}</div></div>{% endfor %}
+  <p class="hint" style="margin:8px 0 0">تقدير عام حسب التزامك مش وعد ولا نصيحة طبية.</p></div>
+</div>
+
+<div class="cols">
+ <div class="card"><h2>بشرتك عاملة إيه النهارده؟</h2><div class="faces">{% for r,e in [(1,'M8.5 16.5c1.8-1.6 5.2-1.6 7 0'),(2,'M9 16c1.5-.9 4.5-.9 6 0'),(3,'M9 15.5h6'),(4,'M9 15c1.5 1 4.5 1 6 0'),(5,'M8.5 14.5c1.8 2 5.2 2 7 0')] %}<form method="post" action="{{ url_for('skincare.rating') }}">{{ csrf() }}<input type="hidden" name="day" value="{{ today.isoformat() }}"><input type="hidden" name="rating" value="{{ r }}"><input type="hidden" name="next" value="home"><button class="{{ 'sel' if rating==r }}"><svg class="face" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.4"/><path d="{{ e }}"/></svg></button></form>{% endfor %}</div>
+  <p class="hint" style="margin:10px 0 0">التقييم اليومي بيساعدك تشوفي التغيّر مع الوقت في <a href="{{ url_for('skincare.track') }}">متابعتي</a>.</p></div>
+ <div class="card"><div class="row sb"><h2 style="margin:0">روتيني بنظرة</h2><a class="hint" href="{{ url_for('skincare.routine') }}">التفاصيل ←</a></div>
+  {% for per,title in (('AM','الصبح'),('PM','الليل')) %}<h3 style="margin:14px 0 6px">{{ title }}</h3>
+  <div class="row" style="gap:8px">{% for it in routine[per] if it.product %}<span class="chipn" style="{{ '' if it.have else 'opacity:.45' }}">{{ it.label }}</span>{% endfor %}</div>{% endfor %}
+  <p class="hint" style="margin:10px 0 0">الأيقونة الباهتة = منتج لسه مش عندك.</p></div>
+</div>
+{% endif %}
+<script>(function(){const h=new Date().getHours(),e=document.getElementById('hi');if(e)e.textContent=(h<5||h>=18?'مساء الخير':'صباح الخير')+' يا '+{{ g.user.display_name|tojson }};})();</script>
+{% endblock %}

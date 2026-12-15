@@ -1,0 +1,4 @@
+{# Module setup pages extend this: inside onboarding they look like onboarding, later like the section. #}
+{% extends "onboarding/_layout.html" if session.get('onboarding') else "section.html" %}
+{% block section_content %}{% block setup %}{% endblock %}{% endblock %}
+{% block onb %}{{ self.setup() }}{% endblock %}

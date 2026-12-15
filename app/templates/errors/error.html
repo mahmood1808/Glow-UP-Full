@@ -1,0 +1,4 @@
+{% extends "base.html" if g.user else "auth/_solo.html" %}
+{% block title %}{{ title }} · GlowUp{% endblock %}
+{% block content %}<div class="err-page"><div><p class="code">{{ code }}</p><h1>{{ title }}</h1><p class="muted mt">{{ text }}</p><p class="mt"><a class="btn" href="{{ url_for('dashboard.home') }}">الرئيسية</a></p></div></div>{% endblock %}
+{% block solo %}<p class="code" style="font:700 3rem var(--display);color:var(--accent)">{{ code }}</p><h1>{{ title }}</h1><p class="lead">{{ text }}</p><a class="btn" href="{{ url_for('auth.welcome') }}">ارجع للبداية</a>{% endblock %}

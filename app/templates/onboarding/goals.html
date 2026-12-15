@@ -1,0 +1,21 @@
+{% extends "onboarding/_layout.html" %}
+{% block onb %}
+<h1>عايز تتحسن في إيه؟</h1>
+<p class="muted mb">اختار أهدافك والأقسام اللي هتستخدمها. تقدر تغير ده بعدين من الإعدادات.</p>
+<form method="post" class="stack">
+  {{ csrf() }}
+  <section class="panel">
+    <h2>أهدافك</h2>
+    <div class="chips">{% for k, (label, ic) in goals.items() %}<label class="chip"><input type="checkbox" name="goals" value="{{ k }}" {{ 'checked' if k in chosen_goals }}>{{ icon(ic) }}<span>{{ label }}</span></label>{% endfor %}</div>
+  </section>
+  <section class="panel">
+    <h2>الأقسام</h2>
+    <div class="options">
+      {% for m in registry.sections %}
+      <label class="option t-{{ m.tint }}"><input type="checkbox" name="sections" value="{{ m.key }}" {{ 'checked' if m.key in chosen }}>{% set ph = photo(m.key) %}{% if ph %}<span class="opt-photo"><img src="{{ ph.src }}"{% if ph.srcset %} srcset="{{ ph.srcset }}" sizes="260px"{% endif %} alt="" loading="lazy"></span>{% else %}<span class="badge-ic">{{ icon(m.icon) }}</span>{% endif %}<span><b>{{ m.title }}</b><small>{{ m.setup_blurb or m.description }}</small></span><i class="tick">{{ icon('tick') }}</i></label>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="actions"><button>كمّل لإعداد الأقسام</button><a class="btn soft" href="{{ url_for('onboarding.start') }}">رجوع</a></div>
+</form>
+{% endblock %}

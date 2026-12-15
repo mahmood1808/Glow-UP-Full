@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "partials/ui.html" import icon, flashes, csrf %}{% from "partials/logo.html" import brand %}
+{% block body %}
+<div class="solo">
+  <main class="solo-main">
+    <a href="{{ url_for('auth.welcome') }}" class="brand" style="color:var(--ink);text-decoration:none">{% from "partials/logo.html" import mark %}{{ mark(34) }}<span>GlowUp</span></a>
+    {{ flashes() }}
+    {% block solo %}{% endblock %}
+  </main>
+  <aside class="solo-art" aria-hidden="true">
+    <div class="halo">{% include "partials/orb.html" %}</div>
+    <div class="copy"><h2>أكلك، بشرتك، فلوسك ويومك.<br>في مكان واحد.</h2><p>GlowUp بيتابع معاك كل جانب بأرقامك الحقيقية، ويوريك بتتحسن قد إيه يوم بعد يوم.</p></div>
+  </aside>
+</div>
+{% endblock %}

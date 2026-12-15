@@ -1,0 +1,4 @@
+{% extends "section.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modules/nutrition.css', v=app_version) }}">{% endblock %}
+{% block section_content %}<div class="mod mod-nutrition" id="nf-root"{% if g.nfu and g.nfu.reminder %} data-reminder="{{ g.nfu.reminder }}"{% endif %}{% if g.phone_steps is not none %} data-steps="{{ 'on' if g.phone_steps else 'off' }}"{% endif %}>{% block nf %}{% endblock %}</div>{% endblock %}
+{% block scripts %}{% include "modules/nutrition/_scripts.html" %}{% endblock %}
