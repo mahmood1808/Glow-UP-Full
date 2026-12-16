@@ -77,6 +77,8 @@ val stageGlowUp by tasks.registering(Sync::class) {
     into(stagedPython)
 }
 tasks.named("preBuild") { dependsOn(stageGlowUp) }
+// Chaquopy's Python tasks (mergeReleasePythonSources, ...) read the staged copy: run the copy first
+tasks.matching { it.name.contains("Python") }.configureEach { dependsOn(stageGlowUp) }
 
 chaquopy {
     defaultConfig {
