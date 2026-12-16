@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "A_full": [
+      "age",
+      "male",
+      "bmi",
+      "ap_hi",
+      "ap_lo",
+      "cholesterol",
+      "gluc",
+      "smoke",
+      "alco",
+      "active"
+    ],
+    "B_no_labs": [
+      "age",
+      "male",
+      "bmi",
+      "ap_hi",
+      "ap_lo",
+      "smoke",
+      "alco",
+      "active"
+    ],
+    "C_basic": [
+      "age",
+      "male",
+      "bmi",
+      "smoke",
+      "alco",
+      "active"
+    ]
+  },
+  "default_variant": "B_no_labs",
+  "threshold": 0.4,
+  "gender_encoding": "male = 1 if gender == 2 else 0",
+  "input_ranges": {
+    "age": [
+      30.0,
+      65.0
+    ],
+    "bmi": [
+      15.012197410395949,
+      59.52380952380953
+    ],
+    "ap_hi": [
+      70.0,
+      240.0
+    ],
+    "ap_lo": [
+      40.0,
+      182.0
+    ]
+  }
+}

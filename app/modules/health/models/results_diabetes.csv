@@ -1,0 +1,6 @@
+,Precision,Recall,F1
+Logistic Regression (t=0.3),0.701,0.705,0.703
+"KNN (k=31, t=0.3)",0.817,0.663,0.732
+Decision Tree (depth=2),1.0,0.657,0.793
+Linear SVM (من الصفر),0.76,0.67,0.712
+"RBF SVM (sklearn, 10k)",0.693,0.667,0.68

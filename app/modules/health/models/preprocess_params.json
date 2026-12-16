@@ -1,0 +1,46 @@
+{
+ "source": "preprocess.joblib (scikit-learn 1.6.1), exported unchanged",
+ "numeric": [
+  "age",
+  "bmi",
+  "HbA1c_level",
+  "glucose"
+ ],
+ "mean": [
+  48.73568726759841,
+  28.479767758687014,
+  5.560086229003719,
+  139.28138222849083
+ ],
+ "scale": [
+  17.84495716254307,
+  6.200879007088673,
+  1.090232873249547,
+  42.05248082233902
+ ],
+ "categorical": [
+  "gender",
+  "smoking"
+ ],
+ "categories": [
+  [
+   "Female",
+   "Male"
+  ],
+  [
+   "Current",
+   "Former",
+   "Never"
+  ]
+ ],
+ "drop": "first",
+ "output": [
+  "num__age",
+  "num__bmi",
+  "num__HbA1c_level",
+  "num__glucose",
+  "cat__gender_Male",
+  "cat__smoking_Former",
+  "cat__smoking_Never"
+ ]
+}

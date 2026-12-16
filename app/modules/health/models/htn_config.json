@@ -1,0 +1,29 @@
+{
+  "label": "htn = 1 if ap_hi >= 140 or ap_lo >= 90 (قراءة واحدة، مش تشخيص)",
+  "variants": {
+    "H_A": [
+      "age",
+      "male",
+      "bmi",
+      "cholesterol",
+      "gluc",
+      "smoke",
+      "alco",
+      "active"
+    ],
+    "H_B": [
+      "age",
+      "male",
+      "bmi",
+      "smoke",
+      "alco",
+      "active"
+    ]
+  },
+  "default_variant": "H_A",
+  "threshold": {
+    "H_A": 0.306,
+    "H_B": 0.311
+  },
+  "gender_encoding": "male = 1 if gender == 2 else 0"
+}
