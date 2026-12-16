@@ -1,0 +1,26 @@
+{
+ "kind": "linear",
+ "features": [
+  "prev_week_rate",
+  "prev_avg_sleep",
+  "prev_avg_steps",
+  "prev_avg_exercise",
+  "prev_avg_caffeine",
+  "prev_avg_mood",
+  "prev_avg_productivity",
+  "prev_rate_mean3",
+  "prev_rate_mean_all"
+ ],
+ "coef": [
+  -0.047760733007049375,
+  0.004099360305202643,
+  3.2704886519987347e-06,
+  0.00048763852624196036,
+  -9.734949800430098e-05,
+  0.0017801515027024025,
+  -0.0021018868760776803,
+  0.13721410860530633,
+  0.7673663658736058
+ ],
+ "intercept": 0.027434628726211108
+}
