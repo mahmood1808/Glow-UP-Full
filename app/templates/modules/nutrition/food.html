@@ -1,6 +1,6 @@
 {% extends "modules/nutrition/_layout.html" %}
 {% from "modules/nutrition/macros.html" import icon %}
-{% from "modules/nutrition/ui.html" import hidden, remove, amount with context %}
+{% from "modules/nutrition/ui.html" import hidden, remove, amount, logged with context %}
 {% block nf %}
 
 {% set eaten = totals.kcal|round|int %}
@@ -30,7 +30,7 @@
       <span class="slot-kcal">{{ s.kcal }} <small>سعر</small></span>
       <button type="button" class="soft" data-slot="{{ s.key }}" data-name="{{ s.name }}">{{ icon("plus") }}ضيف</button>
     </div>
-    {% if s.rows %}<ul class="log">{% for r in s.rows %}<li><span>{{ r.name }}<small>{{ amount(r) }}</small></span><b>{{ r.kcal|round|int }}</b>{{ remove('food', r.id, True) }}</li>{% endfor %}</ul>
+    {% if s.rows %}<ul class="log">{% for r in s.rows %}{{ logged(r, slots) }}{% endfor %}</ul>
     {% else %}<p class="empty">لسه مفيش حاجة.</p>{% endif %}
   </section>
   {% endfor %}
@@ -38,7 +38,7 @@
   {% if other %}
   <section class="panel slot">
     <div class="slot-head"><h2>{{ icon("bookmark") }}أكل متسجل قبل التقسيم</h2><span class="slot-kcal">{{ other|sum(attribute="kcal")|round|int }} <small>سعر</small></span></div>
-    <ul class="log">{% for r in other %}<li><span>{{ r.name }}<small>{{ amount(r) }}</small></span><b>{{ r.kcal|round|int }}</b>{{ remove('food', r.id, True) }}</li>{% endfor %}</ul>
+    <ul class="log">{% for r in other %}{{ logged(r, slots) }}{% endfor %}</ul>
   </section>
   {% endif %}
 

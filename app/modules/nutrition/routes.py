@@ -25,7 +25,9 @@ MINE = "أكلاتي"
 SLOTS = (("breakfast", "الفطار", "mug"), ("lunch", "الغدا", "bowl"),
          ("dinner", "العشا", "pot"), ("snack", "سناك", "apple"))
 SLOT_KEYS = tuple(k for k, _, _ in SLOTS)
-ICONS = {"مشروبات ساخنة": "mug", "عصائر": "juice", "إضافات": "spoon", "مشروبات": "cup", "شوكولاتات": "chocolate", "بسكويت": "cookie", "شيبسي": "chips",
+ICONS = {"مشروبات ساخنة": "mug", "عصائر": "juice", "إضافات": "spoon", "مشروبات": "cup", "أكلات مصرية": "pot",
+         "أرز": "bowl", "مكسرات": "bean", "مكونات": "spoon", "صوصات": "spoon", "مربات": "spoon", "زيوت": "drop",
+         "آيس كريم": "cup", "معلبات": "pot", "مكملات": "dumbbell", "أغذية أطفال": "bottle", "شوكولاتات": "chocolate", "بسكويت": "cookie", "شيبسي": "chips",
          "حبوب": "bowl", "بقوليات": "bean", "لحوم": "meat", "أسماك": "fish",
          "خضار ومحاشي": "pot", "ساندوتشات": "sandwich", "حلويات": "cake", "خضروات": "carrot",
          "فواكه": "apple", "جبن": "cheese", "بيض": "egg", "عيش": "bread", MINE: "bookmark"}
@@ -410,7 +412,8 @@ def create_blueprint():
                 result.append(dict(id=str(i), name=r["name"], kcal=float(r.energy_kcal), unit=r.unit,
                                    mine=False, sweet=r.category.startswith(SWEETENABLE),
                                    category=r.category))
-        return jsonify(result[:80])
+        # البحث بكلمة: أقرب 80. تصفح تصنيف من غير كتابة: التصنيف كله (فيه تصنيفات فيها أكتر من 150 صنف)
+        return jsonify(result[:80] if search.tokens(text) else result[:400])
 
     def slot_of(form):
         """الوجبة المطلوبة، ولو مش محددة بنخمنها من الساعة."""
@@ -559,6 +562,32 @@ def create_blueprint():
         if not r:
             abort(404)
         log_food(d, tuple(r[k] for k in backup.MACRO))
+        return back(d, "food_page")
+
+    @app.post("/food/<int:item>/edit")
+    @login_required
+    def edit_food(item):
+        """تعديل كمية صنف متسجل (أو الوجبة اللي فيها): كل القيم بتتضرب في نفس النسبة."""
+        d = parse_date(request.form.get("date"))
+        con = db.get()
+        r = con.execute("SELECT * FROM nf_foods_log WHERE id=? AND user_id=?", (item, g.nfu["id"])).fetchone()
+        if not r:
+            abort(404)
+        low, high = {"serving": (0.25, 50), "piece": (0.5, 30), "spoon": (0.5, 30),
+                     "meal": (0.25, 10)}.get(r["unit"], (1, 3000))
+        try:
+            amount = number("amount", low, high)
+        except ValueError as e:
+            flash(str(e))
+            return back(d, "food_page")
+        meal = request.form.get("meal") if request.form.get("meal") in SLOT_KEYS else r["meal"]
+        factor = amount / r["amount"] if r["amount"] else 1
+        scale = lambda v: None if v is None else v * factor
+        con.execute("UPDATE nf_foods_log SET amount=?, kcal=?, protein=?, fat=?, carbs=?, sugar=?, fiber=?, meal=?"
+                    " WHERE id=?", (amount, r["kcal"] * factor, scale(r["protein"]), scale(r["fat"]),
+                                    scale(r["carbs"]), scale(r["sugar"]), scale(r["fiber"]), meal, item))
+        con.commit()
+        flash(f"اتعدل: {r['name']} ({round(r['kcal'] * factor)} سعر)")
         return back(d, "food_page")
 
     @app.post("/meal/save")

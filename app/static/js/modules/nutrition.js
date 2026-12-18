@@ -538,7 +538,8 @@ document.addEventListener("submit", async e => {
   const button = e.submitter;
   if (button) button.disabled = true;
   try {
-    const res = await fetch((button && button.formAction) || form.getAttribute("action"), { method: "POST", body });
+    // formAction بيرجع رابط الصفحة نفسها لو الزرار مالوش formaction، فلازم نقرا الـ attribute نفسه
+    const res = await fetch((button && button.getAttribute("formaction")) || form.getAttribute("action"), { method: "POST", body });
     if (!res.ok) throw new Error(res.status);
     swapLive(await res.text());
     form.dispatchEvent(new CustomEvent("ajax-done"));
@@ -547,6 +548,16 @@ document.addEventListener("submit", async e => {
   } finally {
     if (button) button.disabled = false;
   }
+});
+
+// تعديل صنف متسجل: الزرار بيفتح خانة الكمية تحته
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-edit]");
+  if (!btn) return;
+  const form = btn.closest("li").querySelector(".edit-item");
+  form.hidden = !form.hidden;
+  btn.setAttribute("aria-expanded", String(!form.hidden));
+  if (!form.hidden) form.querySelector("input[name=amount]").focus();
 });
 
 // بعد إضافة صنف: نقفل خانة الكمية ونسيب نتايج البحث عشان تختار اللي بعده

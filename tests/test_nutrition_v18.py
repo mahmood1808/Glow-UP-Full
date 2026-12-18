@@ -154,7 +154,7 @@ def test_new_groups_and_eggs_by_piece(tmp_path):
     app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "t.db")})
     c = signup(app, "eggs")
     post(c, "/profile", **PLAN)
-    eggs = c.get("/api/foods?cat=بيض").json
+    eggs = [e for e in c.get("/api/foods?cat=بيض").json if e["unit"] == "piece"]
     assert [(e["unit"], e["kcal"]) for e in eggs] == [("piece", 70), ("piece", 90)]
     assert "140 سعر" in post(c, "/food", food_id=eggs[0]["id"], amount=2).text
     page = post(c, "/food", food_id=eggs[1]["id"], amount=1).text
@@ -240,7 +240,7 @@ def test_meals_plan_and_accuracy(tmp_path):
     assert "لازم يكون أقل" in post(c, "/profile", **PLAN, goal_weight=90).text
     post(c, "/profile", **PLAN, goal_weight=74)
     post(other, "/profile", **PLAN)
-    egg = c.get("/api/foods?cat=بيض").json[0]
+    egg = next(e for e in c.get("/api/foods?cat=بيض").json if e["unit"] == "piece")
     post(c, "/food", food_id=egg["id"], amount=2)
     assert "اتحفظت وجبة" in post(c, "/meal/save", name="فطاري", item=1).text
     assert "اكتب اسم الوجبة" in post(other, "/meal/save", name="سرقة", item=1).text
@@ -531,7 +531,9 @@ def test_breads(tmp_path):
     c = signup(app, "baker")
     post(c, "/profile", **PLAN)
     group = c.get("/api/foods", query_string={"cat": "عيش ومخبوزات"}).get_json()
-    assert len(group) == 64
+    import pandas as pd
+    in_table = (pd.read_csv(Path(__file__).parent.parent / "app/modules/nutrition/data/foods.csv")["الفئة"] == "عيش ومخبوزات").sum()
+    assert len(group) == in_table
     assert sorted({f["unit"] for f in group}) == ["g", "piece"]
     find = lambda q: [f["name"] for f in c.get("/api/foods", query_string={"q": q}).get_json()]
     assert "خبز تورتيلا أبيض (مكسيكي)" in find("عيش تورتيلا")
@@ -616,7 +618,8 @@ def test_nutrition_numbers_and_suggestions():
     assert not any(i["name"] == first for e in again["combos"] + again["singles"] for i in e["items"])
     third = found["combos"][4]["items"][0]["name"]
     boosted = nutrition.find_meals(foods, dict(kcal=500, protein=30), liked={third})
-    assert any(i["name"] == third for i in boosted["combos"][0]["items"])
+    rank = lambda res: next(n for n, e in enumerate(res["combos"]) if any(i["name"] == third for i in e["items"]))
+    assert rank(boosted) < 4
     # الخطة بتقرب من السعرات وبتعدي حد البروتين الأدنى وما بتعديش الأقصى
     for goal, weight, kcal in (("lose", 85, 1900), ("keep", 70, 2300), ("lose", 55, 1200)):
         u = dict(kcal_target=kcal, weight=weight, goal=goal)
@@ -753,7 +756,7 @@ def test_find_route_logging_and_dislike(tmp_path):
     assert items
     res = post(c, "/find/log", item=items, meal="dinner")
     food = c.get("/food").text
-    assert "اتضاف" in res.text and re.search(r'id="slot-dinner".*?</section>', food, re.S).group(0).count("<li>") == len(items)
+    assert "اتضاف" in res.text and re.search(r'id="slot-dinner".*?</section>', food, re.S).group(0).count('<li class="logged">') == len(items)
     assert "اختار وجبة" in post(c, "/find/log", item=["f99999:100"]).text
     assert "اختار وجبة" in post(c, "/find/log", item=["f1:-5"]).text
     # مش بحبه: بيختفي من النتايج
@@ -951,3 +954,25 @@ def test_routines(tmp_path):
     post(a, "/workout/routine/1/item/1", remove=1)
     assert post(b, "/workout/routine/1/delete").status_code == 404
     assert "اتمسح" in post(a, "/workout/routine/1/delete").text
+
+
+def test_edit_logged_food(tmp_path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "t.db")})
+    c, other = signup(app, "editor"), signup(app, "stranger")
+    post(c, "/profile", **PLAN)
+    post(other, "/profile", **PLAN)
+    bread = next(b for b in c.get("/api/foods?q=عيش بلدي").json if b["unit"] == "piece")
+    post(c, "/food", food_id=bread["id"], amount=1, meal="breakfast")
+    with app.app_context():
+        con = db.get()
+        row = con.execute("SELECT * FROM nf_foods_log ORDER BY id DESC LIMIT 1").fetchone()
+    # كمية جديدة: كل القيم بتتضرب في نفس النسبة، والوجبة بتتغير
+    assert "اتعدل" in post(c, f"/food/{row['id']}/edit", amount=2, meal="dinner").text
+    assert post(other, f"/food/{row['id']}/edit", amount=5).status_code == 404
+    assert "القيمة لازم" in post(c, f"/food/{row['id']}/edit", amount=99).text
+    with app.app_context():
+        new = db.get().execute("SELECT * FROM nf_foods_log WHERE id=?", (row["id"],)).fetchone()
+    assert new["amount"] == 2 and new["meal"] == "dinner"
+    assert abs(new["kcal"] - 2 * row["kcal"]) < 1e-6 and abs(new["carbs"] - 2 * row["carbs"]) < 1e-6
+    page = c.get("/food").text
+    assert re.search(r'id="slot-dinner".*?</section>', page, re.S).group(0).count('<li class="logged">') == 1

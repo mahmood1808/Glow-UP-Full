@@ -115,6 +115,9 @@ def token_score(q, t):
     return 0.0
 
 
+PLAIN = {"طبيعي", "سادة", "عادي", "طازج", "طازجة"}
+
+
 def prepare(name, category=""):
     """بيجهز اسم صنف للبحث مرة واحدة."""
     return dict(name=tokens(name), category=tokens(category))
@@ -122,14 +125,21 @@ def prepare(name, category=""):
 
 def score(query, entry):
     """(عدد الكلمات اللي اتلاقت، الدرجة) لصنف جهزناه بـ prepare."""
-    matched, total = 0, 0.0
+    matched, total, where = 0, 0.0, []
     for position, q in enumerate(query):
-        best = max((token_score(q, t) for t in entry["name"]), default=0.0)
+        scores = [token_score(q, t) for t in entry["name"]]
+        best = max(scores, default=0.0)
+        where.append(scores.index(best) if best else None)
         best = max(best, 0.5 * max((token_score(q, t) for t in entry["category"]), default=0.0))
         if best:
             matched += 1
             total += best + (0.08 if position == 0 and entry["name"] and
                              token_score(q, entry["name"][0]) >= 0.85 else 0)
+    # الكلمات جنب بعض بنفس الترتيب ("عصير مانجو") أقرب من نفس الكلمات متفرقة ("عصير جزر بالمانجو")
+    total += 0.05 * sum(1 for a, b in zip(where, where[1:]) if a is not None and b == a + 1)
+    # عند التساوي: الصنف العادي ("عصير مانجو طبيعي") قبل الأنواع المخلوطة
+    if any(t[0] in PLAIN for t in entry["name"]):
+        total += 0.02
     return matched, total / max(len(query), 1) - 0.01 * len(entry["name"])
 
 

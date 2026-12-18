@@ -29,6 +29,10 @@ def load_foods(path):
         "البروتين_جرام": "protein_g", "الدهون_جرام": "fat_g",
         "الكاربوهيدرات_جرام": "carbohydrate_g", "الفئة": "category",
         "السكر_المضاف_جرام": "sugar_g", "الألياف_جرام": "fiber_g"})
+    # السكر الحر (حسب WHO) = المضاف + سكر العسل والدبس والعسل الأسود حتى لو مكتوب طبيعي في الداتا
+    if "السكر_الطبيعي_جرام" in df.columns:
+        syrup = df.name.str.startswith(("عسل نحل", "عسل أسود", "عسل أبيض", "دبس"))
+        df.loc[syrup, "sugar_g"] = df.loc[syrup, "sugar_g"].fillna(0) + df.loc[syrup, "السكر_الطبيعي_جرام"].fillna(0)
     df["unit"] = df.category.map(lambda c: "ml" if c.startswith(("مشروبات", "عصائر")) else "g")
     # أصناف بالواحدة: السعرات في العمود للواحدة مش لكل 100 جم
     df.loc[df["الوحدة"] == "واحدة", "unit"] = "piece"

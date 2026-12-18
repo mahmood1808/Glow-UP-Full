@@ -296,3 +296,12 @@ dialog#add-sheet~#toast,dialog[open]~#toast{z-index:60}
   .mod-nutrition .exresults li+li{border-top:0}
   .mod-nutrition .exresults li.none,.mod-nutrition .exresults li:last-child:nth-child(odd){grid-column:1 / -1}
 }
+
+/* تعديل صنف متسجل */
+.log li.logged{flex-wrap:wrap}
+.log li.logged>.ghost{flex:none}
+.edit-item{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:10px;margin-top:4px;border-radius:12px;background:var(--sunk)}
+.edit-item[hidden]{display:none}
+.edit-item label{display:grid;gap:4px;font-size:.85rem;flex:1 1 130px}
+.edit-item .amt{display:flex;align-items:center;gap:6px}.edit-item .amt input{min-width:0;flex:1}
+.edit-item button{flex:none}

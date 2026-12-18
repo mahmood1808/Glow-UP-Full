@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # the project folder (contains run.py)
 APP_DIR = Path(__file__).resolve().parent
-VERSION = "1.0.0"
+VERSION = "1.1.1"
 
 
 def _load_dotenv(path=ROOT / ".env"):
