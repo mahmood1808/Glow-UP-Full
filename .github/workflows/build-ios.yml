@@ -1,0 +1,68 @@
+# Builds the GlowUp iPhone app (unsigned .ipa) on GitHub's Mac servers.
+# Run it from the "Actions" tab ("Build iOS" -> "Run workflow"); the IPA is in the run's "Artifacts".
+# The IPA is not signed: install it on your iPhone with Sideloadly (Windows/Mac) and your Apple ID
+# (see docs/IOS_APP.md). Mac minutes count 10x on private repositories, so this one runs only on request.
+name: Build iOS
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+        env:
+          GLOWUP_NO_WARM: "1"
+
+  ipa:
+    needs: tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python engine (Pyodide), Flask wheels, GlowUp code and static files
+        run: python tools/ios_bundle.py --pyodide 0.29.3
+
+      - name: Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          cd ios
+          if ! xcodebuild -project GlowUp.xcodeproj -target GlowUp -configuration Release -sdk iphoneos \
+               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1; then
+            echo "----- errors -----"; grep -E "error:" -A3 build.log | head -n 120
+            echo "----- end of log -----"; tail -n 40 build.log
+            exit 1
+          fi
+          tail -n 5 build.log
+          test -d build/Release-iphoneos/GlowUp.app
+
+      - name: Package IPA
+        run: |
+          cd ios
+          rm -rf Payload && mkdir Payload
+          cp -R build/Release-iphoneos/GlowUp.app Payload/
+          zip -qry GlowUp.ipa Payload
+          ls -la GlowUp.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlowUp-ipa
+          path: ios/GlowUp.ipa
+          if-no-files-found: error
