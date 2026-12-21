@@ -8,6 +8,7 @@
 * A dated copy of the database is kept every day (last N days) in <data>/backups.
 """
 import shutil
+import os
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -134,7 +135,8 @@ def init_app(app, modules):
             app.logger.warning("Backup skipped: %s", e)
     con = connect(app.config["DATABASE"])
     try:
-        con.execute("PRAGMA journal_mode = WAL")
+        # WAL needs shared memory, which the iPhone build (Python in WebAssembly) does not have
+        con.execute(f"PRAGMA journal_mode = {os.environ.get('GLOWUP_JOURNAL', 'WAL')}")
         con.executescript(CORE_SCHEMA)
         set_version(con, "core", 1)
         for module in modules:

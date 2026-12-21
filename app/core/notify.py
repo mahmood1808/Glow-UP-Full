@@ -317,15 +317,8 @@ def _skin_steps(routine_json, period):
 
 
 # ---------------------------------------------------------------- what to send now
-def due(uid, now=None, limit=1, record=True):
-    """Notifications to post now for this user (already filtered by settings, quiet hours, gap and daily cap)."""
-    now = now or datetime.now()
-    s = settings(uid)
-    if not s["on"]:
-        return []
-    con = get_db()
-    day = now.date().isoformat()
-    sent = {r["key"]: r["sent_at"] for r in con.execute("SELECT key, sent_at FROM notify_log WHERE user_id=? AND day=?", (uid, day))}
+def select(uid, now, s, sent, limit=1):
+    """The rules to send at `now`, given the keys already sent today ({key: iso time}). No database writes."""
     if len(sent) >= s["max_per_day"]:
         return []
     last = max(sent.values()) if sent else None
@@ -341,6 +334,51 @@ def due(uid, now=None, limit=1, record=True):
         picked.append(r)
         if len(picked) >= limit:
             break
+    return picked
+
+
+def plan(uid, now=None, hours=24, step_minutes=15):
+    """iPhone: iOS can't wake the app every 15 minutes like Android, so the app schedules the next day of
+    notifications ahead of time. We walk the coming hours in steps with today's facts and the same limits
+    (window, once per topic, quiet hours, gap, daily cap). The app plans again whenever data changes."""
+    now = now or datetime.now()
+    s = settings(uid)
+    if not s["on"]:
+        return []
+    con = get_db()
+    sent_by_day = {}
+    for r in con.execute("SELECT day, key, sent_at FROM notify_log WHERE user_id=? AND day>=?",
+                         (uid, now.date().isoformat())):
+        sent_by_day.setdefault(r["day"], {})[r["key"]] = r["sent_at"]
+    out, t = [], now.replace(second=0, microsecond=0) + timedelta(minutes=1)
+    end = now + timedelta(hours=hours)
+    while t <= end:
+        sent = sent_by_day.setdefault(t.date().isoformat(), {})
+        for r in select(uid, t, s, sent):
+            sent[r["key"]] = t.isoformat(timespec="seconds")
+            out.append({**r, "at": t.isoformat(timespec="seconds"), "day": t.date().isoformat()})
+        t += timedelta(minutes=step_minutes)
+    return out
+
+
+def record_sent(uid, items):
+    """Notifications the phone already showed: [(day, key, sent_at iso)]."""
+    con = get_db()
+    for day, key, at in items:
+        con.execute("INSERT OR IGNORE INTO notify_log(user_id, day, key, sent_at) VALUES(?,?,?,?)", (uid, day, key, at))
+    con.commit()
+
+
+def due(uid, now=None, limit=1, record=True):
+    """Notifications to post now for this user (already filtered by settings, quiet hours, gap and daily cap)."""
+    now = now or datetime.now()
+    s = settings(uid)
+    if not s["on"]:
+        return []
+    con = get_db()
+    day = now.date().isoformat()
+    sent = {r["key"]: r["sent_at"] for r in con.execute("SELECT key, sent_at FROM notify_log WHERE user_id=? AND day=?", (uid, day))}
+    picked = select(uid, now, s, sent, limit)
     if record:
         for r in picked:
             con.execute("INSERT OR IGNORE INTO notify_log(user_id, day, key, sent_at) VALUES(?,?,?,?)",
@@ -356,10 +394,11 @@ def preview(uid, now=None):
 
 
 # ---------------------------------------------------------------- actions from the notification
-def act(uid, action):
-    """Run a notification button. Returns a short text for the updated notification."""
+def act(uid, action, now=None):
+    """Run a notification button. Returns a short text for the updated notification.
+    `now`: when the button was pressed (the iPhone app may run it later)."""
     if action == "water_add":
-        d = Day(uid, datetime.now())
+        d = Day(uid, now or datetime.now())
         if d.nf():
             con = get_db()
             con.execute("INSERT INTO nf_water_log(user_id, date, ml) VALUES(?,?,?)", (uid, d.d, CUP_ML))

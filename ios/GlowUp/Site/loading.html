@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GlowUp</title>
+<style>
+  :root{color-scheme:light dark}
+  html,body{height:100%;margin:0}
+  body{display:grid;place-items:center;background:#eaf1fb;color:#1c2b45;font:16px -apple-system,system-ui,sans-serif}
+  @media (prefers-color-scheme:dark){body{background:#0c1424;color:#dbe6f7}}
+  main{display:grid;justify-items:center;gap:18px;text-align:center;padding:24px}
+  img{width:88px;height:88px;border-radius:24px;animation:breathe 1.8s ease-in-out infinite}
+  h1{margin:0;font-size:1.5rem}
+  p{margin:0;opacity:.7;min-height:1.4em}
+  button{display:none;font:inherit;border:0;border-radius:12px;padding:10px 22px;background:#2a6fdb;color:#fff}
+  .error button{display:inline-block}
+  @keyframes breathe{50%{transform:scale(.94);opacity:.85}}
+  @media (prefers-reduced-motion:reduce){img{animation:none}}
+</style></head>
+<body><main>
+  <img src="/static/images/logo.svg" alt="">
+  <h1>GlowUp</h1>
+  <p id="status">بنجهز التطبيق</p>
+  <button type="button" id="retry">جرّب تاني</button>
+</main>
+<script>
+  window.setLoading = (text, failed) => {
+    document.getElementById("status").textContent = text;
+    document.body.classList.toggle("error", !!failed);
+  };
+  document.getElementById("retry").onclick = () => window.webkit.messageHandlers.glowup.postMessage({ type: "retryEngine" });
+</script>
+</body></html>

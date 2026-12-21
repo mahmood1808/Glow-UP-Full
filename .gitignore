@@ -13,3 +13,13 @@ android/app/build/
 android/local.properties
 android/.idea/
 *.apk
+# iOS build output (made by tools/ios_bundle.py and xcodegen in the workflow)
+ios/GlowUp/Engine/pyodide/
+ios/GlowUp/Engine/wheels/
+ios/GlowUp/Engine/glowup_app.zip
+ios/GlowUp/Engine/manifest.json
+ios/GlowUp/Site/static/
+ios/GlowUp.xcodeproj/
+ios/build/
+ios/Payload/
+*.ipa
